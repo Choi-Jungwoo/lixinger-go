@@ -4,25 +4,77 @@
 
 目前覆盖「大陆 / 公司接口」全部 54 个接口。
 
+## 安装
+
 ```sh
 go get github.com/Choi-Jungwoo/lixinger-go
 ```
 
-```go
-client := lixinger.New(os.Getenv("LIXINGER_TOKEN"))
+## 快速开始
 
+先在理杏仁的[我的 Token](https://www.lixinger.com/open/api/token) 页面取得 token，设为环境变量 `LIXINGER_TOKEN`。下面的程序查询贵州茅台的日 K 线：
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+	"time"
+
+	"github.com/Choi-Jungwoo/lixinger-go"
+)
+
+func main() {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	client := lixinger.New(os.Getenv("LIXINGER_TOKEN"))
+	rows, err := client.CnCompanyCandlestick(ctx, &lixinger.CnCompanyCandlestickRequest{
+		StockCode: "600519",
+		Type:      "lxr_fc_rights", // 理杏仁前复权
+		StartDate: "2026-12-01",
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	for _, row := range rows {
+		if row.Close != nil {
+			fmt.Println(row.Date.Format(time.DateOnly), *row.Close)
+		}
+	}
+}
+```
+
+### 基本面和财报指标
+
+`fundamental` 和 `fs` 类接口按需选取指标，结果在 `Metrics` 中，键与请求的 `MetricsList` 一致。可选的指标列在 `MetricsList` 字段的注释里。
+
+```go
 rows, err := client.CnCompanyFsNonFinancial(ctx, &lixinger.CnCompanyFsNonFinancialRequest{
 	StockCodes:  []string{"300750", "600519"},
 	Date:        "latest",
-	MetricsList: []string{"q.ps.toi.t"},
+	MetricsList: []string{"q.ps.toi.t"}, // 营业总收入，季度累积
 })
 if err != nil {
 	return err
 }
 for _, row := range rows {
 	if toi, ok := row.Metrics["q.ps.toi.t"]; ok {
-		fmt.Println(row.StockCode, row.Date.Format(time.DateOnly), toi)
+		fmt.Println(row.StockCode, toi)
 	}
+}
+```
+
+### 错误处理
+
+服务端返回的错误是 `*lixinger.APIError`，网络错误和超时则保留原始错误。
+
+```go
+if e, ok := errors.AsType[*lixinger.APIError](err); ok && e.StatusCode == http.StatusTooManyRequests {
+	// 超出限流，稍后再试
 }
 ```
 
@@ -32,7 +84,8 @@ for _, row := range rows {
 - **缺失值**：数字和布尔字段是指针，`nil` 表示服务端没有返回，与 `0`、`false` 不同。没有值的指标不会出现在 `Metrics` 中。
 - **可选参数**为零值时不发送。可选布尔参数是指针，需要传 `false` 时写 `new(false)`。
 - **日期**是北京时间零点，转成 UTC 后再取日期会早一天。
-- **错误**：服务端返回的错误是 `*lixinger.APIError`。没有数据不算错误，返回空切片。
+- **没有数据**不算错误，返回空切片。
+- **分页**：`CnCompany` 每页 500 条，总数在 `Total` 中；`hot` 类接口不返回总数，某页不足 `PageSize`（默认 100）条即为最后一页。
 - **超时**由 `context` 控制。
 
 ## 原始响应
