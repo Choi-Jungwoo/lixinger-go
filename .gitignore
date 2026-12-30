@@ -1,0 +1,4 @@
+# 本地 token
+mise.local.toml
+# 真实接口响应：额度不可恢复，只存本地，不提交
+.samples/

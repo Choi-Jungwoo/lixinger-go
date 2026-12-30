@@ -1,0 +1,15 @@
+[tools]
+go = "1.27.2"
+
+[tasks.generate]
+description = "从官方文档重新生成接口代码"
+run = "go -C internal/gen run . -out ../.."
+
+[tasks.test]
+description = "静态检查并运行测试，不访问网络"
+run = [
+  "go vet ./...",
+  "go test ./...",
+  "go -C internal/gen vet ./...",
+  "go -C internal/gen test ./...",
+]
