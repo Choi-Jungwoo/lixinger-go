@@ -195,10 +195,11 @@ func TestCompanyParamsAndTotal(t *testing.T) {
 	}
 }
 
-// 数据节选自官方文档示例。文档把 stockName 标为 String，实际是对象。
+// 数据节选自真实响应。文档把 stockName 标为 String，实际是对象，港股还带有繁体名称。
 func TestIndexConstituentNames(t *testing.T) {
 	c, got := serve(200, `{"code":1,"message":"success","data":[{"stockCode":"000016","constituents":[
-		{"stockCode":"600028","areaCode":"cn","market":"a","stockName":{"cmn_hans_cn":"中国石化","en":"Sinopec"}}]}]}`)
+		{"stockCode":"600028","areaCode":"cn","market":"a","stockName":{"cmn_hans_cn":"中国石化","en":"Sinopec"}},
+		{"stockCode":"00700","areaCode":"hk","market":"h","stockName":{"cmn_hans_cn":"腾讯控股","cmn_hant_hk":"騰訊控股","en":"TENCENT"}}]}]}`)
 	rows, err := c.CnIndex.Constituents(t.Context(), &cnindex.ConstituentsRequest{StockCodes: []string{"000016"}, Date: "latest"})
 	if err != nil {
 		t.Fatal(err)
@@ -209,6 +210,9 @@ func TestIndexConstituentNames(t *testing.T) {
 	want := []cnindex.Constituents{{StockCode: "000016", Constituents: []cnindex.ConstituentsConstituents{{
 		StockCode: "600028", AreaCode: "cn", Market: "a",
 		StockName: &cnindex.ConstituentsConstituentsStockName{CmnHansCn: "中国石化", En: "Sinopec"},
+	}, {
+		StockCode: "00700", AreaCode: "hk", Market: "h",
+		StockName: &cnindex.ConstituentsConstituentsStockName{CmnHansCn: "腾讯控股", CmnHantHk: "騰訊控股", En: "TENCENT"},
 	}}}}
 	if !reflect.DeepEqual(rows, want) {
 		t.Errorf("得到 %+v，期望 %+v", rows, want)

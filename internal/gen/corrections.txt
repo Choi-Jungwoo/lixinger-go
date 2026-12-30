@@ -102,6 +102,7 @@ cn/company/market-data/mutual-market dailyTopTenList.$.stockName.$.en String
 
 cn/index/constituents constituents.$.stockName Object
 cn/index/constituents constituents.$.stockName.$.cmn_hans_cn String
+cn/index/constituents constituents.$.stockName.$.cmn_hant_hk String
 cn/index/constituents constituents.$.stockName.$.en String
 cn/index/constituent-weightings stockName Object
 cn/index/constituent-weightings stockName.$.cmn_hans_cn String
@@ -150,27 +151,30 @@ cn/index/hot/ifet_sni spc Number
 # 非数字的指标，文档没有示例
 cn/index/fundamental launchDate Date?
 
+# 与 cn/index/constituents 的 stockName 结构相同，港股应有繁体名称
+cn/index/constituent-weightings stockName.$.cmn_hant_hk String?
+
 # 文档示例请求失败，按同类接口补充
 cn/company/fundamental/non_financial date Date?
 cn/company/fundamental/non_financial stockCode String?
-cn/index/fs/hybrid date Date?
-cn/index/fs/hybrid reportDate Date?
-cn/index/fs/hybrid standardDate Date?
-cn/index/fs/hybrid stockCode String?
-cn/index/fs/hybrid reportType String?
-cn/index/fs/hybrid currency String?
-cn/index/fs/bank date Date?
-cn/index/fs/bank reportDate Date?
-cn/index/fs/bank standardDate Date?
-cn/index/fs/bank stockCode String?
-cn/index/fs/bank reportType String?
-cn/index/fs/bank currency String?
-cn/index/fs/security date Date?
-cn/index/fs/security reportDate Date?
-cn/index/fs/security standardDate Date?
-cn/index/fs/security stockCode String?
-cn/index/fs/security reportType String?
-cn/index/fs/security currency String?
+cn/index/fs/hybrid date Date
+cn/index/fs/hybrid reportDate Date
+cn/index/fs/hybrid standardDate Date
+cn/index/fs/hybrid stockCode String
+cn/index/fs/hybrid reportType String
+cn/index/fs/hybrid currency String
+cn/index/fs/bank date Date
+cn/index/fs/bank reportDate Date
+cn/index/fs/bank standardDate Date
+cn/index/fs/bank stockCode String
+cn/index/fs/bank reportType String
+cn/index/fs/bank currency String
+cn/index/fs/security date Date
+cn/index/fs/security reportDate Date
+cn/index/fs/security standardDate Date
+cn/index/fs/security stockCode String
+cn/index/fs/security reportType String
+cn/index/fs/security currency String
 
 # 文档参数表未列出，但示例「通过日期获取」用到
 cn/company/senior-executive-shares-change request.date String

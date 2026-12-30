@@ -414,17 +414,17 @@ type FsSecurityRequest struct {
 
 // FsSecurity 是财报数据API返回的一行数据。
 type FsSecurity struct {
-	// 文档字段表未列出，也没有示例，类型为推断。
+	// 文档字段表未列出，见于实际响应。
 	Date time.Time `json:"date"`
-	// 文档字段表未列出，也没有示例，类型为推断。
+	// 文档字段表未列出，见于实际响应。
 	ReportDate time.Time `json:"reportDate"`
-	// 文档字段表未列出，也没有示例，类型为推断。
+	// 文档字段表未列出，见于实际响应。
 	StandardDate time.Time `json:"standardDate"`
-	// 文档字段表未列出，也没有示例，类型为推断。
+	// 文档字段表未列出，见于实际响应。
 	StockCode string `json:"stockCode"`
-	// 文档字段表未列出，也没有示例，类型为推断。
+	// 文档字段表未列出，见于实际响应。
 	ReportType string `json:"reportType"`
-	// 文档字段表未列出，也没有示例，类型为推断。
+	// 文档字段表未列出，见于实际响应。
 	Currency string `json:"currency"`
 	// 指标值，键与请求中的 metricsList 一致。没有值的指标不在其中。
 	Metrics map[string]float64 `json:",embed"`

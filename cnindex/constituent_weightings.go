@@ -73,4 +73,6 @@ type ConstituentWeightingsStockName struct {
 	CmnHansCn string `json:"cmn_hans_cn"`
 	// 文档字段表未列出，见于实际响应。
 	En string `json:"en"`
+	// 文档字段表未列出，也没有示例，类型为推断。
+	CmnHantHk string `json:"cmn_hant_hk"`
 }

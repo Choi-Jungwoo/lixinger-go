@@ -56,7 +56,12 @@ func main() {
 
 ### 基本面和财报指标
 
-`fundamental` 和 `fs` 类接口按需选取指标，结果在 `Metrics` 中，键与请求的 `MetricsList` 一致。唯一的例外是指数的 `launchDate`，它是日期，结果在 `LaunchDate` 字段中。可选的指标列在 `MetricsList` 字段的注释里。
+`fundamental` 和 `fs` 类接口按需选取指标，结果在 `Metrics` 中，键与请求的 `MetricsList` 一致。可选的指标列在 `MetricsList` 字段的注释里。
+
+文档与实测不符之处：
+
+- 财报接口的文档写明单个代码最多 128 个指标，但 `cn/index/fs/hybrid` 实测超过 100 个会返回 400。
+- `cn/index/fundamental` 的 `launchDate` 指标在实测中没有返回值，指数发布时间请用 `CnIndex.Index` 查询。
 
 ```go
 rows, err := client.CnCompany.FsNonFinancial(ctx, &cncompany.FsNonFinancialRequest{

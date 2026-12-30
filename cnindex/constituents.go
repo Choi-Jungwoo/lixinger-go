@@ -67,5 +67,7 @@ type ConstituentsConstituentsStockName struct {
 	// 文档字段表未列出，见于实际响应。
 	CmnHansCn string `json:"cmn_hans_cn"`
 	// 文档字段表未列出，见于实际响应。
+	CmnHantHk string `json:"cmn_hant_hk"`
+	// 文档字段表未列出，见于实际响应。
 	En string `json:"en"`
 }
