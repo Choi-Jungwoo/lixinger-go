@@ -38,7 +38,7 @@ func scopeOf(name string) string {
 	return ""
 }
 
-func pkgOf(scope string) string { return strings.ReplaceAll(scope, "/", "") }
+func pkgOf(name string) string { return strings.ReplaceAll(scopeOf(name), "/", "") }
 
 //go:embed corrections.txt
 var correctionsText string
@@ -99,7 +99,7 @@ func run(out string) error {
 	}
 	for i, name := range names {
 		file := strings.NewReplacer("/", "_", "-", "_").Replace(localName(name)) + ".go"
-		if err := os.WriteFile(filepath.Join(out, pkgOf(scopeOf(name)), file), []byte(sources[i]), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(out, pkgOf(name), file), []byte(sources[i]), 0o644); err != nil {
 			return err
 		}
 	}

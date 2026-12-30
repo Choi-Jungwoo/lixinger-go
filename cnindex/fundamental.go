@@ -150,6 +150,7 @@ type Fundamental struct {
 	// 文档字段表未列出，也没有示例，类型为推断。
 	LaunchDate time.Time `json:"launchDate"`
 	// 指标值，键与请求中的 metricsList 一致。没有值的指标不在其中。
+	// launchDate 不是数字，在 LaunchDate 字段中。
 	Metrics map[string]float64 `json:",embed"`
 }
 

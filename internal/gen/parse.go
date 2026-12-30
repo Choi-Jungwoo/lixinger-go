@@ -48,6 +48,7 @@ type field struct {
 	typ      string
 	desc     []string
 	children []*field
+	inferred bool // 没有见过对应的响应，类型为推断
 }
 
 type example struct{ request, response map[string]any }
@@ -175,7 +176,11 @@ func (d *document) correct(c correction) error {
 	}
 	switch {
 	case inferred:
-		f.desc = append(f.desc, "文档字段表未列出，也没有示例，类型为推断。")
+		if f.desc != nil || f.children != nil {
+			return fmt.Errorf("字段 %s 已在文档中，不能用 ? 标记", c.path)
+		}
+		f.desc = []string{"文档字段表未列出，也没有示例，类型为推断。"}
+		f.inferred = true
 	case f.desc == nil && f.children == nil:
 		f.desc = []string{"文档字段表未列出，见于实际响应。"}
 	case f.typ != typ:

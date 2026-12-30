@@ -196,7 +196,7 @@ func TestCompanyParamsAndTotal(t *testing.T) {
 }
 
 // 数据节选自官方文档示例。文档把 stockName 标为 String，实际是对象。
-func TestCnIndex(t *testing.T) {
+func TestIndexConstituentNames(t *testing.T) {
 	c, got := serve(200, `{"code":1,"message":"success","data":[{"stockCode":"000016","constituents":[
 		{"stockCode":"600028","areaCode":"cn","market":"a","stockName":{"cmn_hans_cn":"中国石化","en":"Sinopec"}}]}]}`)
 	rows, err := c.CnIndex.Constituents(t.Context(), &cnindex.ConstituentsRequest{StockCodes: []string{"000016"}, Date: "latest"})

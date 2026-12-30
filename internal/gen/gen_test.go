@@ -84,9 +84,12 @@ func TestGenerate(t *testing.T) {
 		{
 			name:        "没有见过响应的字段",
 			request:     "cn/index/fundamental",
-			html:        page(codeParam, nameField, `{}`, rows(``)),
+			html:        page(`<tr><td>metricsList</td><td>Yes</td><td>Array</td><td><ul><li>发布时间 :launchDate</li></ul></td></tr>`, nameField, `{}`, rows(``)),
 			corrections: "cn/index/fundamental launchDate Date?",
-			want:        []string{"// 文档字段表未列出，也没有示例，类型为推断。\n\tLaunchDate time.Time `json:\"launchDate\"`"},
+			want: []string{
+				"// 文档字段表未列出，也没有示例，类型为推断。\n\tLaunchDate time.Time `json:\"launchDate\"`",
+				"// launchDate 不是数字，在 LaunchDate 字段中。\n\tMetrics map[string]float64",
+			},
 		},
 		{
 			name:        "参数表未列出的参数",
@@ -96,7 +99,7 @@ func TestGenerate(t *testing.T) {
 			want:        []string{"// 文档参数表未列出，见于文档示例。\n\t//\n\t// 可选，String\n\tDate string `json:\"date,omitzero\"`"},
 		},
 		{
-			name:    "其他范围",
+			name:    "其他前缀",
 			request: "cn/index/hot/tr_cp",
 			html:    page(codeParam, nameField, `{}`, rows(``)),
 			want: []string{
@@ -105,7 +108,7 @@ func TestGenerate(t *testing.T) {
 			},
 		},
 		{
-			name:    "与范围同名的接口",
+			name:    "与前缀同名的接口",
 			request: "cn/index",
 			html:    page(codeParam, nameField, `{}`, rows(``)),
 			want:    []string{"func (s *Service) Index(ctx context.Context, req *IndexRequest) ([]Index, error)"},
@@ -181,6 +184,26 @@ func TestGenerateWithoutFieldTable(t *testing.T) {
 	_, err := generate("cn/index/x", page(codeParam, ``, `{}`, rows(`{"stockCode":"000016"}`)), nil)
 	if want := "cn/index/x stockCode String"; err == nil || !strings.Contains(err.Error(), want) {
 		t.Errorf("得到 %v，期望包含 %q", err, want)
+	}
+}
+
+// 推断的字段一旦有了文档或示例，就必须改掉 ? 标记，否则注释失实。
+func TestGenerateRejectsStaleInference(t *testing.T) {
+	tests := []struct{ name, correction, response, want string }{
+		{"字段表已列出", "cn/index/x name String?", rows(``), "name"},
+		{"示例已出现", "cn/index/x date Date?", rows(`{"date":"2026-09-30T00:00:00+08:00"}`), "cn/index/x date Date"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			corrections, err := parseCorrections(tt.correction)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = generate("cn/index/x", page(codeParam, nameField, `{}`, tt.response), corrections)
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Errorf("得到 %v，期望包含 %q", err, tt.want)
+			}
+		})
 	}
 }
 

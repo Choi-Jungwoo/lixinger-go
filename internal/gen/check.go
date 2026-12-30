@@ -62,7 +62,7 @@ func (d *document) check(row any, fields []*field, prefix string, metrics []any,
 			continue
 		}
 		typ := typeOf(v)
-		if f == nil || f.typ != typ {
+		if f == nil || f.typ != typ || f.inferred {
 			report(path, typ)
 		}
 		var children []*field
