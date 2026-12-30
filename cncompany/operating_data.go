@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // OperatingData 调用经营数据API。
@@ -25,7 +25,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/operating-data
 func (s *Service) OperatingData(ctx context.Context, req *OperatingDataRequest) ([]OperatingData, error) {
-	return api.List[OperatingData](ctx, s.call, "cn/company/operating-data", req)
+	return wire.List[OperatingData](ctx, s.call, "cn/company/operating-data", req)
 }
 
 // OperatingDataRequest 是 [Service.OperatingData] 的参数。

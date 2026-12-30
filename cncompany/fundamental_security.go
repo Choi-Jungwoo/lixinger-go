@@ -7,7 +7,7 @@ import (
 	"encoding/json/jsontext"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // FundamentalSecurity 调用基本面数据API。
@@ -28,7 +28,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/fundamental/security
 func (s *Service) FundamentalSecurity(ctx context.Context, req *FundamentalSecurityRequest) ([]FundamentalSecurity, error) {
-	return api.List[FundamentalSecurity](ctx, s.call, "cn/company/fundamental/security", req)
+	return wire.List[FundamentalSecurity](ctx, s.call, "cn/company/fundamental/security", req)
 }
 
 // FundamentalSecurityRequest 是 [Service.FundamentalSecurity] 的参数。
@@ -150,7 +150,7 @@ type FundamentalSecurity struct {
 
 // UnmarshalJSONFrom 实现 [encoding/json/v2.UnmarshalerFrom]。
 func (r *FundamentalSecurity) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	return api.UnmarshalMetrics(dec, &r.Metrics, func(name string) any {
+	return wire.UnmarshalMetrics(dec, &r.Metrics, func(name string) any {
 		switch name {
 		case "date":
 			return &r.Date

@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // Volatility 调用股票波动率API。
@@ -25,7 +25,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/volatility
 func (s *Service) Volatility(ctx context.Context, req *VolatilityRequest) ([]Volatility, error) {
-	return api.List[Volatility](ctx, s.call, "cn/company/volatility", req)
+	return wire.List[Volatility](ctx, s.call, "cn/company/volatility", req)
 }
 
 // VolatilityRequest 是 [Service.Volatility] 的参数。

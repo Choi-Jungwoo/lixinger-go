@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // OperationRevenueConstitution 调用营收构成API。
@@ -25,7 +25,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/operation-revenue-constitution
 func (s *Service) OperationRevenueConstitution(ctx context.Context, req *OperationRevenueConstitutionRequest) ([]OperationRevenueConstitution, error) {
-	return api.List[OperationRevenueConstitution](ctx, s.call, "cn/company/operation-revenue-constitution", req)
+	return wire.List[OperationRevenueConstitution](ctx, s.call, "cn/company/operation-revenue-constitution", req)
 }
 
 // OperationRevenueConstitutionRequest 是 [Service.OperationRevenueConstitution] 的参数。

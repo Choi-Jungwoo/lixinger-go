@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // HotNpd 调用派息API。
@@ -26,7 +26,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/hot/npd
 func (s *Service) HotNpd(ctx context.Context, req *HotNpdRequest) ([]HotNpd, error) {
-	return api.List[HotNpd](ctx, s.call, "cn/company/hot/npd", req)
+	return wire.List[HotNpd](ctx, s.call, "cn/company/hot/npd", req)
 }
 
 // HotNpdRequest 是 [Service.HotNpd] 的参数。

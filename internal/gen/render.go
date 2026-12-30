@@ -51,7 +51,7 @@ func (d *document) render() (string, error) {
 	if usesDate(d.fields) {
 		p("\t\"time\"\n")
 	}
-	p("\n\t\"github.com/Choi-Jungwoo/lixinger-go/internal/api\"\n)\n\n")
+	p("\n\t\"github.com/Choi-Jungwoo/lixinger-go/internal/wire\"\n)\n\n")
 
 	// 方法
 	doc := []string{typ + " 调用" + d.title + "。", ""}
@@ -72,9 +72,9 @@ func (d *document) render() (string, error) {
 	comment(&b, "", doc)
 	p("func (s *Service) %s(ctx context.Context, req *%sRequest) (%s, error) {\n", typ, typ, result)
 	if d.total == nil {
-		p("\treturn api.List[%s](ctx, s.call, %q, req)\n", typ, d.name)
+		p("\treturn wire.List[%s](ctx, s.call, %q, req)\n", typ, d.name)
 	} else {
-		p("\tr, err := api.Call[%s](ctx, s.call, %q, req)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn &%sResult{Total: r.Total, Data: r.Data}, nil\n", typ, d.name, typ)
+		p("\tr, err := wire.Call[%s](ctx, s.call, %q, req)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn &%sResult{Total: r.Total, Data: r.Data}, nil\n", typ, d.name, typ)
 	}
 	p("}\n\n")
 
@@ -116,7 +116,7 @@ func (d *document) render() (string, error) {
 	if d.hasMetrics() {
 		p("// UnmarshalJSONFrom 实现 [encoding/json/v2.UnmarshalerFrom]。\n")
 		p("func (r *%s) UnmarshalJSONFrom(dec *jsontext.Decoder) error {\n", typ)
-		p("\treturn api.UnmarshalMetrics(dec, &r.Metrics, func(name string) any {\n\t\tswitch name {\n")
+		p("\treturn wire.UnmarshalMetrics(dec, &r.Metrics, func(name string) any {\n\t\tswitch name {\n")
 		for _, f := range d.fields {
 			p("\t\tcase %q:\n\t\t\treturn &r.%s\n", f.name, goName(f.name))
 		}

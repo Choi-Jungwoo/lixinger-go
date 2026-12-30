@@ -7,7 +7,7 @@ import (
 	"encoding/json/jsontext"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // FundamentalOtherFinancial 调用基本面数据API。
@@ -28,7 +28,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/fundamental/other_financial
 func (s *Service) FundamentalOtherFinancial(ctx context.Context, req *FundamentalOtherFinancialRequest) ([]FundamentalOtherFinancial, error) {
-	return api.List[FundamentalOtherFinancial](ctx, s.call, "cn/company/fundamental/other_financial", req)
+	return wire.List[FundamentalOtherFinancial](ctx, s.call, "cn/company/fundamental/other_financial", req)
 }
 
 // FundamentalOtherFinancialRequest 是 [Service.FundamentalOtherFinancial] 的参数。
@@ -150,7 +150,7 @@ type FundamentalOtherFinancial struct {
 
 // UnmarshalJSONFrom 实现 [encoding/json/v2.UnmarshalerFrom]。
 func (r *FundamentalOtherFinancial) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	return api.UnmarshalMetrics(dec, &r.Metrics, func(name string) any {
+	return wire.UnmarshalMetrics(dec, &r.Metrics, func(name string) any {
 		switch name {
 		case "date":
 			return &r.Date

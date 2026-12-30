@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // Customers 调用客户API。
@@ -25,7 +25,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/customers
 func (s *Service) Customers(ctx context.Context, req *CustomersRequest) ([]Customers, error) {
-	return api.List[Customers](ctx, s.call, "cn/company/customers", req)
+	return wire.List[Customers](ctx, s.call, "cn/company/customers", req)
 }
 
 // CustomersRequest 是 [Service.Customers] 的参数。

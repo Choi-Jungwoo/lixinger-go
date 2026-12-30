@@ -5,7 +5,7 @@ package cncompany
 import (
 	"context"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // HotDf 调用分红融资API。
@@ -25,7 +25,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/hot/df
 func (s *Service) HotDf(ctx context.Context, req *HotDfRequest) ([]HotDf, error) {
-	return api.List[HotDf](ctx, s.call, "cn/company/hot/df", req)
+	return wire.List[HotDf](ctx, s.call, "cn/company/hot/df", req)
 }
 
 // HotDfRequest 是 [Service.HotDf] 的参数。

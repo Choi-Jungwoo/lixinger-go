@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // Allotment 调用配股API。
@@ -25,7 +25,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/allotment
 func (s *Service) Allotment(ctx context.Context, req *AllotmentRequest) ([]Allotment, error) {
-	return api.List[Allotment](ctx, s.call, "cn/company/allotment", req)
+	return wire.List[Allotment](ctx, s.call, "cn/company/allotment", req)
 }
 
 // AllotmentRequest 是 [Service.Allotment] 的参数。

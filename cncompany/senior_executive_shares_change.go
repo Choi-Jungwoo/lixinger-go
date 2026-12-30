@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // SeniorExecutiveSharesChange 调用高管增减持API。
@@ -26,7 +26,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/senior-executive-shares-change
 func (s *Service) SeniorExecutiveSharesChange(ctx context.Context, req *SeniorExecutiveSharesChangeRequest) ([]SeniorExecutiveSharesChange, error) {
-	return api.List[SeniorExecutiveSharesChange](ctx, s.call, "cn/company/senior-executive-shares-change", req)
+	return wire.List[SeniorExecutiveSharesChange](ctx, s.call, "cn/company/senior-executive-shares-change", req)
 }
 
 // SeniorExecutiveSharesChangeRequest 是 [Service.SeniorExecutiveSharesChange] 的参数。

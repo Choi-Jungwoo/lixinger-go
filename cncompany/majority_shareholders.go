@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // MajorityShareholders 调用前十大股东持股API。
@@ -25,7 +25,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/majority-shareholders
 func (s *Service) MajorityShareholders(ctx context.Context, req *MajorityShareholdersRequest) ([]MajorityShareholders, error) {
-	return api.List[MajorityShareholders](ctx, s.call, "cn/company/majority-shareholders", req)
+	return wire.List[MajorityShareholders](ctx, s.call, "cn/company/majority-shareholders", req)
 }
 
 // MajorityShareholdersRequest 是 [Service.MajorityShareholders] 的参数。

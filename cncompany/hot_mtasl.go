@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // HotMtasl 调用融资融券API。
@@ -29,7 +29,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/hot/mtasl
 func (s *Service) HotMtasl(ctx context.Context, req *HotMtaslRequest) ([]HotMtasl, error) {
-	return api.List[HotMtasl](ctx, s.call, "cn/company/hot/mtasl", req)
+	return wire.List[HotMtasl](ctx, s.call, "cn/company/hot/mtasl", req)
 }
 
 // HotMtaslRequest 是 [Service.HotMtasl] 的参数。

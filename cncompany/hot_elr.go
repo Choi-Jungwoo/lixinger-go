@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // HotElr 调用限售解禁API。
@@ -26,7 +26,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/hot/elr
 func (s *Service) HotElr(ctx context.Context, req *HotElrRequest) ([]HotElr, error) {
-	return api.List[HotElr](ctx, s.call, "cn/company/hot/elr", req)
+	return wire.List[HotElr](ctx, s.call, "cn/company/hot/elr", req)
 }
 
 // HotElrRequest 是 [Service.HotElr] 的参数。

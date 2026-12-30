@@ -7,7 +7,7 @@ import (
 	"encoding/json/jsontext"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // FundamentalNonFinancial 调用基本面数据API。
@@ -28,7 +28,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/fundamental/non_financial
 func (s *Service) FundamentalNonFinancial(ctx context.Context, req *FundamentalNonFinancialRequest) ([]FundamentalNonFinancial, error) {
-	return api.List[FundamentalNonFinancial](ctx, s.call, "cn/company/fundamental/non_financial", req)
+	return wire.List[FundamentalNonFinancial](ctx, s.call, "cn/company/fundamental/non_financial", req)
 }
 
 // FundamentalNonFinancialRequest 是 [Service.FundamentalNonFinancial] 的参数。
@@ -153,7 +153,7 @@ type FundamentalNonFinancial struct {
 
 // UnmarshalJSONFrom 实现 [encoding/json/v2.UnmarshalerFrom]。
 func (r *FundamentalNonFinancial) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	return api.UnmarshalMetrics(dec, &r.Metrics, func(name string) any {
+	return wire.UnmarshalMetrics(dec, &r.Metrics, func(name string) any {
 		switch name {
 		case "date":
 			return &r.Date

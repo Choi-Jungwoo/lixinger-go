@@ -4,14 +4,14 @@
 // [Service.HotTrDri]；cn/company 本身对应 [Service.Company]。
 package cncompany
 
-import "github.com/Choi-Jungwoo/lixinger-go/internal/api"
+import "github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 
 // Service 提供大陆公司接口，通过 lixinger.Client 的 CnCompany 字段使用。
 type Service struct {
-	call api.Caller
+	call wire.Caller
 }
 
 // New 由 lixinger.New 调用，不需要直接使用。
-func New(call api.Caller) *Service {
+func New(call wire.Caller) *Service {
 	return &Service{call: call}
 }

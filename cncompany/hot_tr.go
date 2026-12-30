@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // HotTr 调用换手率API。
@@ -26,7 +26,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/hot/tr
 func (s *Service) HotTr(ctx context.Context, req *HotTrRequest) ([]HotTr, error) {
-	return api.List[HotTr](ctx, s.call, "cn/company/hot/tr", req)
+	return wire.List[HotTr](ctx, s.call, "cn/company/hot/tr", req)
 }
 
 // HotTrRequest 是 [Service.HotTr] 的参数。

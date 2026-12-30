@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // HotEsc 调用高管增减持API。
@@ -29,7 +29,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/hot/esc
 func (s *Service) HotEsc(ctx context.Context, req *HotEscRequest) ([]HotEsc, error) {
-	return api.List[HotEsc](ctx, s.call, "cn/company/hot/esc", req)
+	return wire.List[HotEsc](ctx, s.call, "cn/company/hot/esc", req)
 }
 
 // HotEscRequest 是 [Service.HotEsc] 的参数。

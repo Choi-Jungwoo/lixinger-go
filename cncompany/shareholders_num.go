@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // ShareholdersNum 调用股东人数API。
@@ -25,7 +25,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/shareholders-num
 func (s *Service) ShareholdersNum(ctx context.Context, req *ShareholdersNumRequest) ([]ShareholdersNum, error) {
-	return api.List[ShareholdersNum](ctx, s.call, "cn/company/shareholders-num", req)
+	return wire.List[ShareholdersNum](ctx, s.call, "cn/company/shareholders-num", req)
 }
 
 // ShareholdersNumRequest 是 [Service.ShareholdersNum] 的参数。

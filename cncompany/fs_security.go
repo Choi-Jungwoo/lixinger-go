@@ -7,7 +7,7 @@ import (
 	"encoding/json/jsontext"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // FsSecurity 调用财报数据API。
@@ -28,7 +28,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/fs/security
 func (s *Service) FsSecurity(ctx context.Context, req *FsSecurityRequest) ([]FsSecurity, error) {
-	return api.List[FsSecurity](ctx, s.call, "cn/company/fs/security", req)
+	return wire.List[FsSecurity](ctx, s.call, "cn/company/fs/security", req)
 }
 
 // FsSecurityRequest 是 [Service.FsSecurity] 的参数。
@@ -493,7 +493,7 @@ type FsSecurity struct {
 
 // UnmarshalJSONFrom 实现 [encoding/json/v2.UnmarshalerFrom]。
 func (r *FsSecurity) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	return api.UnmarshalMetrics(dec, &r.Metrics, func(name string) any {
+	return wire.UnmarshalMetrics(dec, &r.Metrics, func(name string) any {
 		switch name {
 		case "date":
 			return &r.Date

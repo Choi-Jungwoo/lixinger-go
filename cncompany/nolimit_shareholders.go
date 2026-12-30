@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // NolimitShareholders 调用前十大流通股东持股API。
@@ -25,7 +25,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/nolimit-shareholders
 func (s *Service) NolimitShareholders(ctx context.Context, req *NolimitShareholdersRequest) ([]NolimitShareholders, error) {
-	return api.List[NolimitShareholders](ctx, s.call, "cn/company/nolimit-shareholders", req)
+	return wire.List[NolimitShareholders](ctx, s.call, "cn/company/nolimit-shareholders", req)
 }
 
 // NolimitShareholdersRequest 是 [Service.NolimitShareholders] 的参数。

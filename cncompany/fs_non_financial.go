@@ -7,7 +7,7 @@ import (
 	"encoding/json/jsontext"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // FsNonFinancial 调用财报数据API。
@@ -28,7 +28,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/fs/non_financial
 func (s *Service) FsNonFinancial(ctx context.Context, req *FsNonFinancialRequest) ([]FsNonFinancial, error) {
-	return api.List[FsNonFinancial](ctx, s.call, "cn/company/fs/non_financial", req)
+	return wire.List[FsNonFinancial](ctx, s.call, "cn/company/fs/non_financial", req)
 }
 
 // FsNonFinancialRequest 是 [Service.FsNonFinancial] 的参数。
@@ -584,7 +584,7 @@ type FsNonFinancial struct {
 
 // UnmarshalJSONFrom 实现 [encoding/json/v2.UnmarshalerFrom]。
 func (r *FsNonFinancial) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	return api.UnmarshalMetrics(dec, &r.Metrics, func(name string) any {
+	return wire.UnmarshalMetrics(dec, &r.Metrics, func(name string) any {
 		switch name {
 		case "date":
 			return &r.Date

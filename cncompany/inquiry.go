@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // Inquiry 调用问询函API。
@@ -25,7 +25,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/inquiry
 func (s *Service) Inquiry(ctx context.Context, req *InquiryRequest) ([]Inquiry, error) {
-	return api.List[Inquiry](ctx, s.call, "cn/company/inquiry", req)
+	return wire.List[Inquiry](ctx, s.call, "cn/company/inquiry", req)
 }
 
 // InquiryRequest 是 [Service.Inquiry] 的参数。

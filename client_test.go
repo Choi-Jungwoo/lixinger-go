@@ -1,6 +1,7 @@
 package lixinger
 
 import (
+	"context"
 	"encoding/json/v2"
 	"errors"
 	"io"
@@ -8,6 +9,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"testing/iotest"
 
 	"github.com/Choi-Jungwoo/lixinger-go/cncompany"
 )
@@ -121,6 +123,20 @@ func TestNonNumericMetric(t *testing.T) {
 	}
 }
 
+// 读取中断时要保留原始错误，调用方才能区分超时和数据格式错误。
+func TestInterruptedMetricsKeepCause(t *testing.T) {
+	for _, body := range []string{`{"code":1,"data":[`, `{"code":1,"data":[{"q":{"ps":{"toi":{"t":`} {
+		c := New("secret")
+		c.HTTPClient = &http.Client{Transport: transport(func(r *http.Request) (*http.Response, error) {
+			broken := io.MultiReader(strings.NewReader(body), iotest.ErrReader(context.DeadlineExceeded))
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(broken), Request: r}, nil
+		})}
+		if _, err := c.CnCompany.FsBank(t.Context(), nil); !errors.Is(err, context.DeadlineExceeded) {
+			t.Errorf("响应停在 %s 时得到 %v", body, err)
+		}
+	}
+}
+
 // 数据节选自真实响应：负债类指标为 0，请求过但没有值的指标不返回。
 func TestMetricsUseRequestedKeys(t *testing.T) {
 	c, got := serve(200, `{"code":1,"message":"success","data":[{"date":"2026-09-30T00:00:00+08:00","currency":"CNY",
@@ -162,7 +178,7 @@ func TestMetricsWithFlatKeys(t *testing.T) {
 	}
 }
 
-func TestTotal(t *testing.T) {
+func TestCompanyParamsAndTotal(t *testing.T) {
 	c, got := serve(200, `{"code":1,"message":"success","total":5681,"data":[{"stockCode":"688815","mutualMarketFlag":false}]}`)
 	r, err := c.CnCompany.Company(t.Context(), &cncompany.CompanyRequest{IsMutualMarketHaFlag: new(false)})
 	if err != nil {

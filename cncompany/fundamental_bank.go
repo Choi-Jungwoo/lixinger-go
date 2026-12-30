@@ -7,7 +7,7 @@ import (
 	"encoding/json/jsontext"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // FundamentalBank 调用基本面数据API。
@@ -28,7 +28,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/fundamental/bank
 func (s *Service) FundamentalBank(ctx context.Context, req *FundamentalBankRequest) ([]FundamentalBank, error) {
-	return api.List[FundamentalBank](ctx, s.call, "cn/company/fundamental/bank", req)
+	return wire.List[FundamentalBank](ctx, s.call, "cn/company/fundamental/bank", req)
 }
 
 // FundamentalBankRequest 是 [Service.FundamentalBank] 的参数。
@@ -150,7 +150,7 @@ type FundamentalBank struct {
 
 // UnmarshalJSONFrom 实现 [encoding/json/v2.UnmarshalerFrom]。
 func (r *FundamentalBank) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	return api.UnmarshalMetrics(dec, &r.Metrics, func(name string) any {
+	return wire.UnmarshalMetrics(dec, &r.Metrics, func(name string) any {
 		switch name {
 		case "date":
 			return &r.Date

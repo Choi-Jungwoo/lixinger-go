@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // HotTA 调用龙虎榜API。
@@ -26,7 +26,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/hot/t_a
 func (s *Service) HotTA(ctx context.Context, req *HotTARequest) ([]HotTA, error) {
-	return api.List[HotTA](ctx, s.call, "cn/company/hot/t_a", req)
+	return wire.List[HotTA](ctx, s.call, "cn/company/hot/t_a", req)
 }
 
 // HotTARequest 是 [Service.HotTA] 的参数。

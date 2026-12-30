@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // ShareholdersInteraction 调用互动易API。
@@ -25,7 +25,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/shareholders-interaction
 func (s *Service) ShareholdersInteraction(ctx context.Context, req *ShareholdersInteractionRequest) ([]ShareholdersInteraction, error) {
-	return api.List[ShareholdersInteraction](ctx, s.call, "cn/company/shareholders-interaction", req)
+	return wire.List[ShareholdersInteraction](ctx, s.call, "cn/company/shareholders-interaction", req)
 }
 
 // ShareholdersInteractionRequest 是 [Service.ShareholdersInteraction] 的参数。

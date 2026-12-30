@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // TradingAbnormal 调用龙虎榜API。
@@ -26,7 +26,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/trading-abnormal
 func (s *Service) TradingAbnormal(ctx context.Context, req *TradingAbnormalRequest) ([]TradingAbnormal, error) {
-	return api.List[TradingAbnormal](ctx, s.call, "cn/company/trading-abnormal", req)
+	return wire.List[TradingAbnormal](ctx, s.call, "cn/company/trading-abnormal", req)
 }
 
 // TradingAbnormalRequest 是 [Service.TradingAbnormal] 的参数。

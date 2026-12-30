@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // Announcement 调用公告API。
@@ -25,7 +25,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/announcement
 func (s *Service) Announcement(ctx context.Context, req *AnnouncementRequest) ([]Announcement, error) {
-	return api.List[Announcement](ctx, s.call, "cn/company/announcement", req)
+	return wire.List[Announcement](ctx, s.call, "cn/company/announcement", req)
 }
 
 // AnnouncementRequest 是 [Service.Announcement] 的参数。

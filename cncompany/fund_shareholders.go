@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // FundShareholders 调用公募基金持股API。
@@ -25,7 +25,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/fund-shareholders
 func (s *Service) FundShareholders(ctx context.Context, req *FundShareholdersRequest) ([]FundShareholders, error) {
-	return api.List[FundShareholders](ctx, s.call, "cn/company/fund-shareholders", req)
+	return wire.List[FundShareholders](ctx, s.call, "cn/company/fund-shareholders", req)
 }
 
 // FundShareholdersRequest 是 [Service.FundShareholders] 的参数。

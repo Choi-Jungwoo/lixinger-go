@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // BlockDeal 调用大宗交易API。
@@ -26,7 +26,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/block-deal
 func (s *Service) BlockDeal(ctx context.Context, req *BlockDealRequest) ([]BlockDeal, error) {
-	return api.List[BlockDeal](ctx, s.call, "cn/company/block-deal", req)
+	return wire.List[BlockDeal](ctx, s.call, "cn/company/block-deal", req)
 }
 
 // BlockDealRequest 是 [Service.BlockDeal] 的参数。

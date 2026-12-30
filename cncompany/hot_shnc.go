@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // HotShnc 调用股东人数变化API。
@@ -26,7 +26,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/hot/shnc
 func (s *Service) HotShnc(ctx context.Context, req *HotShncRequest) ([]HotShnc, error) {
-	return api.List[HotShnc](ctx, s.call, "cn/company/hot/shnc", req)
+	return wire.List[HotShnc](ctx, s.call, "cn/company/hot/shnc", req)
 }
 
 // HotShncRequest 是 [Service.HotShnc] 的参数。

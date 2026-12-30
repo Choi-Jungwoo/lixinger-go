@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // MarginTradingAndSecuritiesLending 调用融资融券API。
@@ -25,7 +25,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/margin-trading-and-securities-lending
 func (s *Service) MarginTradingAndSecuritiesLending(ctx context.Context, req *MarginTradingAndSecuritiesLendingRequest) ([]MarginTradingAndSecuritiesLending, error) {
-	return api.List[MarginTradingAndSecuritiesLending](ctx, s.call, "cn/company/margin-trading-and-securities-lending", req)
+	return wire.List[MarginTradingAndSecuritiesLending](ctx, s.call, "cn/company/margin-trading-and-securities-lending", req)
 }
 
 // MarginTradingAndSecuritiesLendingRequest 是 [Service.MarginTradingAndSecuritiesLending] 的参数。

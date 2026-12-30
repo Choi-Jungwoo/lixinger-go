@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // Dividend 调用分红API。
@@ -25,7 +25,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/dividend
 func (s *Service) Dividend(ctx context.Context, req *DividendRequest) ([]Dividend, error) {
-	return api.List[Dividend](ctx, s.call, "cn/company/dividend", req)
+	return wire.List[Dividend](ctx, s.call, "cn/company/dividend", req)
 }
 
 // DividendRequest 是 [Service.Dividend] 的参数。

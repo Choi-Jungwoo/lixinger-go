@@ -7,7 +7,7 @@ import (
 	"encoding/json/jsontext"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // FsInsurance 调用财报数据API。
@@ -28,7 +28,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/fs/insurance
 func (s *Service) FsInsurance(ctx context.Context, req *FsInsuranceRequest) ([]FsInsurance, error) {
-	return api.List[FsInsurance](ctx, s.call, "cn/company/fs/insurance", req)
+	return wire.List[FsInsurance](ctx, s.call, "cn/company/fs/insurance", req)
 }
 
 // FsInsuranceRequest 是 [Service.FsInsurance] 的参数。
@@ -545,7 +545,7 @@ type FsInsurance struct {
 
 // UnmarshalJSONFrom 实现 [encoding/json/v2.UnmarshalerFrom]。
 func (r *FsInsurance) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	return api.UnmarshalMetrics(dec, &r.Metrics, func(name string) any {
+	return wire.UnmarshalMetrics(dec, &r.Metrics, func(name string) any {
 		switch name {
 		case "date":
 			return &r.Date

@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // MajorShareholdersSharesChange 调用大股东增减持API。
@@ -26,7 +26,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/major-shareholders-shares-change
 func (s *Service) MajorShareholdersSharesChange(ctx context.Context, req *MajorShareholdersSharesChangeRequest) ([]MajorShareholdersSharesChange, error) {
-	return api.List[MajorShareholdersSharesChange](ctx, s.call, "cn/company/major-shareholders-shares-change", req)
+	return wire.List[MajorShareholdersSharesChange](ctx, s.call, "cn/company/major-shareholders-shares-change", req)
 }
 
 // MajorShareholdersSharesChangeRequest 是 [Service.MajorShareholdersSharesChange] 的参数。

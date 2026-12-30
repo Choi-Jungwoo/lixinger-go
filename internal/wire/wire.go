@@ -1,7 +1,10 @@
-// Package api 是各接口包共用的调用和解码逻辑。
-package api
+// Package wire 定义接口响应的传输格式，以及各接口包共用的解码逻辑。
+package wire
 
-import "context"
+import (
+	"context"
+	"fmt"
+)
 
 // Caller 调用请求名为 name 的接口，把响应体解码到 out。status 是 out 中的响应状态，
 // 解码后用于判断调用是否成功。由 lixinger.Client 实现。
@@ -19,6 +22,27 @@ type Status struct {
 			Message string `json:"message"`
 		} `json:"messages"`
 	} `json:"error"`
+}
+
+// OK 报告调用是否成功。
+func (s *Status) OK() bool { return s.Code == 1 }
+
+// Reason 返回失败原因。参数错误可能有多条，各自带有参数名。
+func (s *Status) Reason() string {
+	reason := s.Error.Message
+	for _, m := range s.Error.Messages {
+		if reason != "" {
+			reason += "; "
+		}
+		for _, p := range m.Path {
+			reason += fmt.Sprint(p) + ": "
+		}
+		reason += m.Message
+	}
+	if reason == "" {
+		reason = s.Message
+	}
+	return reason
 }
 
 // Response 是一次成功调用的响应，T 是一行数据。

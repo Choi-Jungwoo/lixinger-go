@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // HotMmHa 调用互联互通API。
@@ -29,7 +29,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/hot/mm_ha
 func (s *Service) HotMmHa(ctx context.Context, req *HotMmHaRequest) ([]HotMmHa, error) {
-	return api.List[HotMmHa](ctx, s.call, "cn/company/hot/mm_ha", req)
+	return wire.List[HotMmHa](ctx, s.call, "cn/company/hot/mm_ha", req)
 }
 
 // HotMmHaRequest 是 [Service.HotMmHa] 的参数。

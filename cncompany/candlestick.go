@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // Candlestick 调用K线数据API。
@@ -32,7 +32,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/candlestick
 func (s *Service) Candlestick(ctx context.Context, req *CandlestickRequest) ([]Candlestick, error) {
-	return api.List[Candlestick](ctx, s.call, "cn/company/candlestick", req)
+	return wire.List[Candlestick](ctx, s.call, "cn/company/candlestick", req)
 }
 
 // CandlestickRequest 是 [Service.Candlestick] 的参数。

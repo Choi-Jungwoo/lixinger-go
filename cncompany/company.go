@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // Company 调用股票信息API。
@@ -28,7 +28,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company
 func (s *Service) Company(ctx context.Context, req *CompanyRequest) (*CompanyResult, error) {
-	r, err := api.Call[Company](ctx, s.call, "cn/company", req)
+	r, err := wire.Call[Company](ctx, s.call, "cn/company", req)
 	if err != nil {
 		return nil, err
 	}

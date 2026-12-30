@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // HotMssc 调用大股东增减持API。
@@ -26,7 +26,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/hot/mssc
 func (s *Service) HotMssc(ctx context.Context, req *HotMsscRequest) ([]HotMssc, error) {
-	return api.List[HotMssc](ctx, s.call, "cn/company/hot/mssc", req)
+	return wire.List[HotMssc](ctx, s.call, "cn/company/hot/mssc", req)
 }
 
 // HotMsscRequest 是 [Service.HotMssc] 的参数。

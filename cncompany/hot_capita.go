@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // HotCapita 调用人均指标API。
@@ -26,7 +26,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/hot/capita
 func (s *Service) HotCapita(ctx context.Context, req *HotCapitaRequest) ([]HotCapita, error) {
-	return api.List[HotCapita](ctx, s.call, "cn/company/hot/capita", req)
+	return wire.List[HotCapita](ctx, s.call, "cn/company/hot/capita", req)
 }
 
 // HotCapitaRequest 是 [Service.HotCapita] 的参数。

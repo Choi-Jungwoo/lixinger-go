@@ -5,7 +5,7 @@ package cncompany
 import (
 	"context"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // Indices 调用股票所属指数信息API。
@@ -22,7 +22,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/indices
 func (s *Service) Indices(ctx context.Context, req *IndicesRequest) ([]Indices, error) {
-	return api.List[Indices](ctx, s.call, "cn/company/indices", req)
+	return wire.List[Indices](ctx, s.call, "cn/company/indices", req)
 }
 
 // IndicesRequest 是 [Service.Indices] 的参数。

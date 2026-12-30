@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // HotPle 调用股权质押API。
@@ -26,7 +26,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/hot/ple
 func (s *Service) HotPle(ctx context.Context, req *HotPleRequest) ([]HotPle, error) {
-	return api.List[HotPle](ctx, s.call, "cn/company/hot/ple", req)
+	return wire.List[HotPle](ctx, s.call, "cn/company/hot/ple", req)
 }
 
 // HotPleRequest 是 [Service.HotPle] 的参数。

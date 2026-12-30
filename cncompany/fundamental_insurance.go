@@ -7,7 +7,7 @@ import (
 	"encoding/json/jsontext"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // FundamentalInsurance 调用基本面数据API。
@@ -28,7 +28,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/fundamental/insurance
 func (s *Service) FundamentalInsurance(ctx context.Context, req *FundamentalInsuranceRequest) ([]FundamentalInsurance, error) {
-	return api.List[FundamentalInsurance](ctx, s.call, "cn/company/fundamental/insurance", req)
+	return wire.List[FundamentalInsurance](ctx, s.call, "cn/company/fundamental/insurance", req)
 }
 
 // FundamentalInsuranceRequest 是 [Service.FundamentalInsurance] 的参数。
@@ -152,7 +152,7 @@ type FundamentalInsurance struct {
 
 // UnmarshalJSONFrom 实现 [encoding/json/v2.UnmarshalerFrom]。
 func (r *FundamentalInsurance) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	return api.UnmarshalMetrics(dec, &r.Metrics, func(name string) any {
+	return wire.UnmarshalMetrics(dec, &r.Metrics, func(name string) any {
 		switch name {
 		case "date":
 			return &r.Date

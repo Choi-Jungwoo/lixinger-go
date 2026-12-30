@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // HotTrDri 调用分红再投入收益率API。
@@ -29,7 +29,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/hot/tr_dri
 func (s *Service) HotTrDri(ctx context.Context, req *HotTrDriRequest) ([]HotTrDri, error) {
-	return api.List[HotTrDri](ctx, s.call, "cn/company/hot/tr_dri", req)
+	return wire.List[HotTrDri](ctx, s.call, "cn/company/hot/tr_dri", req)
 }
 
 // HotTrDriRequest 是 [Service.HotTrDri] 的参数。

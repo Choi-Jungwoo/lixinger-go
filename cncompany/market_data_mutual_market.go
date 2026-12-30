@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // MarketDataMutualMarket 调用市场数据API。
@@ -24,7 +24,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/market-data/mutual-market
 func (s *Service) MarketDataMutualMarket(ctx context.Context, req *MarketDataMutualMarketRequest) ([]MarketDataMutualMarket, error) {
-	return api.List[MarketDataMutualMarket](ctx, s.call, "cn/company/market-data/mutual-market", req)
+	return wire.List[MarketDataMutualMarket](ctx, s.call, "cn/company/market-data/mutual-market", req)
 }
 
 // MarketDataMutualMarketRequest 是 [Service.MarketDataMutualMarket] 的参数。

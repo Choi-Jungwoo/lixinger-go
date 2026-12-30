@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // Suppliers 调用供应商API。
@@ -25,7 +25,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/suppliers
 func (s *Service) Suppliers(ctx context.Context, req *SuppliersRequest) ([]Suppliers, error) {
-	return api.List[Suppliers](ctx, s.call, "cn/company/suppliers", req)
+	return wire.List[Suppliers](ctx, s.call, "cn/company/suppliers", req)
 }
 
 // SuppliersRequest 是 [Service.Suppliers] 的参数。

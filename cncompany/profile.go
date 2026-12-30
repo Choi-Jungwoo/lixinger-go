@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // Profile 调用公司概况API。
@@ -26,7 +26,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/profile
 func (s *Service) Profile(ctx context.Context, req *ProfileRequest) ([]Profile, error) {
-	return api.List[Profile](ctx, s.call, "cn/company/profile", req)
+	return wire.List[Profile](ctx, s.call, "cn/company/profile", req)
 }
 
 // ProfileRequest 是 [Service.Profile] 的参数。

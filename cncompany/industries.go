@@ -5,7 +5,7 @@ package cncompany
 import (
 	"context"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // Industries 调用股票所属行业信息API。
@@ -22,7 +22,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/industries
 func (s *Service) Industries(ctx context.Context, req *IndustriesRequest) ([]Industries, error) {
-	return api.List[Industries](ctx, s.call, "cn/company/industries", req)
+	return wire.List[Industries](ctx, s.call, "cn/company/industries", req)
 }
 
 // IndustriesRequest 是 [Service.Industries] 的参数。

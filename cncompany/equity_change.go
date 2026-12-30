@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // EquityChange 调用股本变动API。
@@ -25,7 +25,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/equity-change
 func (s *Service) EquityChange(ctx context.Context, req *EquityChangeRequest) ([]EquityChange, error) {
-	return api.List[EquityChange](ctx, s.call, "cn/company/equity-change", req)
+	return wire.List[EquityChange](ctx, s.call, "cn/company/equity-change", req)
 }
 
 // EquityChangeRequest 是 [Service.EquityChange] 的参数。

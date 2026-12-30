@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // MarketDataMarginTradingAndSecuritiesLending 调用市场数据API。
@@ -24,7 +24,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/market-data/margin-trading-and-securities-lending
 func (s *Service) MarketDataMarginTradingAndSecuritiesLending(ctx context.Context, req *MarketDataMarginTradingAndSecuritiesLendingRequest) ([]MarketDataMarginTradingAndSecuritiesLending, error) {
-	return api.List[MarketDataMarginTradingAndSecuritiesLending](ctx, s.call, "cn/company/market-data/margin-trading-and-securities-lending", req)
+	return wire.List[MarketDataMarginTradingAndSecuritiesLending](ctx, s.call, "cn/company/market-data/margin-trading-and-securities-lending", req)
 }
 
 // MarketDataMarginTradingAndSecuritiesLendingRequest 是 [Service.MarketDataMarginTradingAndSecuritiesLending] 的参数。

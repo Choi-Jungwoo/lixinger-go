@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // Measures 调用监管措施API。
@@ -25,7 +25,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/measures
 func (s *Service) Measures(ctx context.Context, req *MeasuresRequest) ([]Measures, error) {
-	return api.List[Measures](ctx, s.call, "cn/company/measures", req)
+	return wire.List[Measures](ctx, s.call, "cn/company/measures", req)
 }
 
 // MeasuresRequest 是 [Service.Measures] 的参数。

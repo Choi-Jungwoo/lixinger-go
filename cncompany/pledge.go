@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
 // Pledge 调用股权质押API。
@@ -25,7 +25,7 @@ import (
 //
 // 文档: https://www.lixinger.com/api/open-api/html-doc/cn/company/pledge
 func (s *Service) Pledge(ctx context.Context, req *PledgeRequest) ([]Pledge, error) {
-	return api.List[Pledge](ctx, s.call, "cn/company/pledge", req)
+	return wire.List[Pledge](ctx, s.call, "cn/company/pledge", req)
 }
 
 // PledgeRequest 是 [Service.Pledge] 的参数。
