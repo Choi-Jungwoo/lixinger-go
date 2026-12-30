@@ -72,7 +72,7 @@ func TestRawReturnsBodyUnchanged(t *testing.T) {
 	}
 }
 
-// 除最后一项外，响应体均来自真实响应。
+// 前三项的响应体来自真实响应，其余为防御性用例。
 func TestAPIError(t *testing.T) {
 	tests := []struct {
 		name string
@@ -88,6 +88,8 @@ func TestAPIError(t *testing.T) {
 			APIError{400, "", "gzip必须设置在http请求headers里的accept-encoding里。"}},
 		{"状态码为 200 的错误", 200, `{"code":0,"error":{"name":"TooManyRequestsError","message":"x"}}`,
 			APIError{200, "TooManyRequestsError", "x"}},
+		{"说明在顶层", 429, `{"code":0,"message":"limit"}`, APIError{429, "", "limit"}},
+		{"无法识别的 JSON", 502, `{"detail":"upstream down"}`, APIError{502, "", `{"detail":"upstream down"}`}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -98,6 +100,22 @@ func TestAPIError(t *testing.T) {
 				t.Errorf("得到 %#v，期望 %#v", err, tt.want)
 			}
 		})
+	}
+}
+
+func TestAPIErrorWithoutName(t *testing.T) {
+	e := APIError{StatusCode: 502, Message: "Bad Gateway"}
+	if got, want := e.Error(), "lixinger: HTTP 502: Bad Gateway"; got != want {
+		t.Errorf("得到 %q，期望 %q", got, want)
+	}
+}
+
+// 指标变成非数字时必须报错，否则与「没有值」无法区分。
+func TestNonNumericMetric(t *testing.T) {
+	c, _ := serve(200, `{"code":1,"message":"success","data":[{"stockCode":"600016","q":{"ps":{"toi":{"t":"1.5"}}}}]}`)
+	rows, err := c.CnCompanyFsBank(t.Context(), nil)
+	if err == nil || !strings.Contains(err.Error(), "q.ps.toi.t") {
+		t.Errorf("得到 %+v, %v", rows, err)
 	}
 }
 

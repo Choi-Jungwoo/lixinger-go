@@ -14,7 +14,7 @@ import (
 const (
 	typeArray    = "Array"    // 字符串数组；有子字段时为对象数组
 	typeObject   = "Object"   // 单个对象
-	typeEnvelope = "Envelope" // 位于响应顶层、不在 data 行内的字段
+	typeEnvelope = "Envelope" // 位于响应顶层、不在 data 行内，目前只有 total
 )
 
 type document struct {
@@ -24,6 +24,8 @@ type document struct {
 	notes    []string
 	params   []param
 	fields   []*field
+	rowNote  string   // 返回数据表表头的补充说明
+	total    []string // 响应顶层 total 的说明，nil 表示没有
 	examples []example
 }
 
@@ -34,6 +36,13 @@ type param struct {
 	desc     []string
 }
 
+func (p param) requirement() string {
+	if p.required {
+		return "必选"
+	}
+	return "可选"
+}
+
 type field struct {
 	name     string
 	typ      string
@@ -41,9 +50,13 @@ type field struct {
 	children []*field
 }
 
-type example struct {
-	metrics  []string // 请求中的 metricsList
-	response map[string]any
+type example struct{ request, response map[string]any }
+
+func (d *document) hasRows() bool {
+	return slices.ContainsFunc(d.examples, func(e example) bool {
+		rows, _ := e.response["data"].([]any)
+		return len(rows) > 0
+	})
 }
 
 func (d *document) hasMetrics() bool {
@@ -70,7 +83,11 @@ func parse(name, page string) (*document, error) {
 			d.params = append(d.params, param{n, text(c[1]) == "Yes", text(c[2]), describe(c[3])})
 		}
 	}
-	for _, c := range cells(find(root, class("api-response-instruction"))) {
+	table := find(root, class("api-response-instruction"))
+	if small := find(table, tag("small")); small != nil {
+		d.rowNote = text(small)
+	}
+	for _, c := range cells(table) {
 		if len(c) != 3 {
 			return nil, fmt.Errorf("返回数据表应有 3 列，实际 %d 列", len(c))
 		}
@@ -91,7 +108,11 @@ func parse(name, page string) (*document, error) {
 		return nil, fmt.Errorf("页面结构已变化，没有找到标题、描述或参数")
 	}
 
-	for _, trial := range findAll(root, class("skill-trial")) {
+	trials := findAll(root, class("skill-trial"))
+	if len(trials) == 0 {
+		return nil, fmt.Errorf("页面结构已变化，没有找到示例")
+	}
+	for _, trial := range trials {
 		pre := findAll(trial, tag("pre"))
 		if len(pre) != 2 {
 			return nil, fmt.Errorf("示例应包含请求和返回结果，实际 %d 段", len(pre))
@@ -101,16 +122,12 @@ func parse(name, page string) (*document, error) {
 		if strings.HasPrefix(response, "请求失败") {
 			continue
 		}
-		var request struct {
-			MetricsList []string `json:"metricsList"`
-		}
-		if err := json.Unmarshal([]byte(text(pre[0])), &request); err != nil {
+		if err := json.Unmarshal([]byte(text(pre[0])), &e.request); err != nil {
 			return nil, fmt.Errorf("解析示例请求: %w", err)
 		}
 		if err := json.Unmarshal([]byte(response), &e.response); err != nil {
 			return nil, fmt.Errorf("解析示例返回结果: %w", err)
 		}
-		e.metrics = request.MetricsList
 		d.examples = append(d.examples, e)
 	}
 	return d, nil
@@ -135,15 +152,43 @@ func (d *document) field(path string) *field {
 	return f
 }
 
-func (d *document) correct(c correction) {
+// requestPrefix 是修正表中请求参数的路径前缀。
+const requestPrefix = "request."
+
+func (d *document) correct(c correction) error {
+	if name, ok := strings.CutPrefix(c.path, requestPrefix); ok {
+		if d.param(name) != nil {
+			return fmt.Errorf("参数 %s 已在文档中，不能用修正表补充", name)
+		}
+		d.params = append(d.params, param{name, false, c.typ, []string{"文档参数表未列出，见于文档示例。"}})
+		return nil
+	}
 	f := d.field(c.path)
+	if c.typ == typeEnvelope {
+		if c.path != "total" {
+			return fmt.Errorf("不支持顶层字段 %s", c.path)
+		}
+		d.total = append([]string{}, f.desc...)
+		d.fields = slices.DeleteFunc(d.fields, func(o *field) bool { return o == f })
+		return nil
+	}
 	switch {
 	case f.desc == nil && f.children == nil:
 		f.desc = []string{"文档字段表未列出，见于实际响应。"}
-	case c.typ != typeEnvelope && f.typ != c.typ:
+	case f.typ != c.typ:
 		f.desc = append(f.desc, "", fmt.Sprintf("文档标注类型为 %s，实际为 %s。", f.typ, c.typ))
 	}
 	f.typ = c.typ
+	return nil
+}
+
+func (d *document) param(name string) *param {
+	for i := range d.params {
+		if d.params[i].name == name {
+			return &d.params[i]
+		}
+	}
+	return nil
 }
 
 var subfield = regexp.MustCompile(`^` + bullet + `(.*?)\s*:\s*(\w+): \((\w+)\)$`)

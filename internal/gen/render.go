@@ -27,16 +27,8 @@ func goName(s string) string {
 
 func (d *document) render() (string, error) {
 	typ := goName(d.name)
-	var envelope, fields []*field
-	for _, f := range d.fields {
-		if f.typ == typeEnvelope {
-			envelope = append(envelope, f)
-		} else {
-			fields = append(fields, f)
-		}
-	}
 	result := "[]" + typ
-	if envelope != nil {
+	if d.total != nil {
 		result = "*" + typ + "Result"
 	}
 
@@ -47,7 +39,7 @@ func (d *document) render() (string, error) {
 	if d.hasMetrics() {
 		p("\t\"encoding/json/jsontext\"\n")
 	}
-	if usesDate(fields) {
+	if usesDate(d.fields) {
 		p("\t\"time\"\n")
 	}
 	p(")\n\n")
@@ -65,23 +57,15 @@ func (d *document) render() (string, error) {
 	}
 	doc = append(doc, "", "参数（详见 ["+typ+"Request]）:")
 	for _, q := range d.params {
-		required := "可选"
-		if q.required {
-			required = "必选"
-		}
-		doc = append(doc, fmt.Sprintf("%s%s: %s，%s", bullet, q.name, required, q.typ))
+		doc = append(doc, fmt.Sprintf("%s%s: %s，%s", bullet, q.name, q.requirement(), q.typ))
 	}
 	doc = append(doc, "", "请求: POST https://open.lixinger.com/api/"+d.name, "", "文档: "+docURL+d.name)
 	comment(&b, "", doc)
 	p("func (c *Client) %s(ctx context.Context, req *%sRequest) (%s, error) {\n", typ, typ, result)
-	if envelope == nil {
+	if d.total == nil {
 		p("\treturn list[%s](ctx, c, %q, req)\n", typ, d.name)
 	} else {
-		p("\tr, err := call[%s](ctx, c, %q, req)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn &%sResult{", typ, d.name, typ)
-		for _, f := range envelope {
-			p("%s: r.%s, ", goName(f.name), goName(f.name))
-		}
-		p("Data: r.Data}, nil\n")
+		p("\tr, err := call[%s](ctx, c, %q, req)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\treturn &%sResult{Total: r.Total, Data: r.Data}, nil\n", typ, d.name, typ)
 	}
 	p("}\n\n")
 
@@ -97,34 +81,34 @@ func (d *document) render() (string, error) {
 			return "", fmt.Errorf("%s: %w", d.name, err)
 		}
 		option := ",omitzero"
-		required := "可选"
 		if q.required {
-			option, required = "", "必选"
+			option = ""
 		}
-		comment(&b, "\t", append(append([]string{}, q.desc...), "", required+"，"+q.typ))
+		comment(&b, "\t", append(append([]string{}, q.desc...), "", q.requirement()+"，"+q.typ))
 		p("\t%s %s `json:\"%s%s\"`\n", goName(q.name), goType, q.name, option)
 	}
 	p("}\n\n")
 
 	// 响应
-	if envelope != nil {
+	if d.total != nil {
 		comment(&b, "", []string{typ + "Result 是 [Client." + typ + "] 的返回结果。"})
 		p("type %sResult struct {\n", typ)
-		for _, f := range envelope {
-			comment(&b, "\t", append(append([]string{}, f.desc...), "部分查询不返回，此时为 nil。"))
-			p("\t%s *int\n", goName(f.name))
-		}
-		p("\tData []%s\n}\n\n", typ)
+		comment(&b, "\t", append(d.total, "部分查询不返回，此时为 nil。"))
+		p("\tTotal *int\n\tData []%s\n}\n\n", typ)
 	}
-	comment(&b, "", []string{typ + " 是" + d.title + "返回的一行数据。"})
-	if err := d.renderStruct(&b, typ, fields, d.hasMetrics()); err != nil {
+	row := []string{typ + " 是" + d.title + "返回的一行数据。"}
+	if d.rowNote != "" {
+		row = append(row, d.rowNote+"。")
+	}
+	comment(&b, "", row)
+	if err := d.renderStruct(&b, typ, d.fields, d.hasMetrics()); err != nil {
 		return "", fmt.Errorf("%s: %w", d.name, err)
 	}
 	if d.hasMetrics() {
 		p("// UnmarshalJSONFrom 实现 [encoding/json/v2.UnmarshalerFrom]。\n")
 		p("func (r *%s) UnmarshalJSONFrom(dec *jsontext.Decoder) error {\n", typ)
 		p("\treturn unmarshalMetrics(dec, &r.Metrics, func(name string) any {\n\t\tswitch name {\n")
-		for _, f := range fields {
+		for _, f := range d.fields {
 			p("\t\tcase %q:\n\t\t\treturn &r.%s\n", f.name, goName(f.name))
 		}
 		p("\t\t}\n\t\treturn nil\n\t})\n}\n")
@@ -219,11 +203,10 @@ func usesDate(fields []*field) bool {
 	return false
 }
 
-// comment 写出注释。列表前后需要空行，否则 gofmt 会把它并入段落。
+// comment 写出注释。列表之后的段落前需要空行，否则会并入最后一个列表项。
 func comment(b *strings.Builder, indent string, lines []string) {
 	for i, s := range lines {
-		s = strings.TrimRight(s, " ")
-		if i > 0 && s != "" && lines[i-1] != "" && strings.HasPrefix(s, bullet) != strings.HasPrefix(lines[i-1], bullet) && !strings.HasPrefix(s, bullet) {
+		if i > 0 && s != "" && strings.HasPrefix(lines[i-1], bullet) && !strings.HasPrefix(s, bullet) {
 			b.WriteString(indent + "//\n")
 		}
 		b.WriteString(strings.TrimRight(indent+"// "+s, " ") + "\n")

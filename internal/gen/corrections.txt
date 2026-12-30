@@ -1,7 +1,8 @@
 # 修正表：官方文档与实际响应的差异。
-# 每行为「请求名 字段路径 类型」，类型沿用文档写法（Number、String、Date、Boolean、Array），另有：
+# 每行为「请求名 路径 类型」。路径默认指返回字段，以 request. 开头时指请求参数。
+# 类型沿用文档写法（Number、String、Date、Boolean、Array），另有：
 #   Object    单个对象
-#   Envelope  位于响应顶层、不在 data 行内的字段
+#   Envelope  位于响应顶层、不在 data 行内的字段，目前只支持 total
 
 cn/company total Envelope
 cn/company mutualMarketFlag Boolean
@@ -101,3 +102,9 @@ cn/company/market-data/mutual-market dailyTopTenList.$.stockName.$.en String
 # 文档示例请求失败，按同类接口补充
 cn/company/fundamental/non_financial date Date
 cn/company/fundamental/non_financial stockCode String
+
+# 文档参数表未列出，但示例「通过日期获取」用到
+cn/company/senior-executive-shares-change request.date String
+cn/company/major-shareholders-shares-change request.date String
+cn/company/trading-abnormal request.date String
+cn/company/block-deal request.date String

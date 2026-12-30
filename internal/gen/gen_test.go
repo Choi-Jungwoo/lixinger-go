@@ -81,6 +81,13 @@ func TestGenerate(t *testing.T) {
 			},
 		},
 		{
+			name:        "参数表未列出的参数",
+			request:     "cn/company/block-deal",
+			html:        page(codeParam, nameField, `{"date":"2026-12-22","token":"***"}`, rows(``)),
+			corrections: "cn/company/block-deal request.date String",
+			want:        []string{"// 文档参数表未列出，见于文档示例。\n\t//\n\t// 可选，String\n\tDate string `json:\"date,omitzero\"`"},
+		},
+		{
 			name:    "指标",
 			request: "cn/company/fs/bank",
 			html: page(`<tr><td>metricsList</td><td>Yes</td><td>Array</td><td><span>指标数组。</span><ul><li><span>利润表</span>: <ul><li>季度(q): <ul><li><span>累积</span>: <span>t</span></li><li><span>单季</span>: <span>c</span></li></ul></li></ul></li></ul>`+
@@ -96,7 +103,11 @@ func TestGenerate(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := generate(tt.request, tt.html, parseCorrections(tt.corrections))
+			corrections, err := parseCorrections(tt.corrections)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := generate(tt.request, tt.html, corrections)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -113,6 +124,28 @@ func TestGenerate(t *testing.T) {
 	}
 }
 
+// 静默漏掉内容比失败更糟：页面结构变化、修正表写错都必须报错。
+func TestGenerateRejectsIncompleteInput(t *testing.T) {
+	ok := page(codeParam, nameField, `{}`, rows(``))
+	tests := []struct{ name, html string }{
+		{"没有返回字段", page(codeParam, ``, `{}`, rows(``))},
+		{"没有示例", strings.ReplaceAll(ok, "skill-trial", "renamed")},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, err := generate("cn/company/x", tt.html, nil); err == nil {
+				t.Error("应当报错")
+			}
+		})
+	}
+	if _, err := parseCorrections("#注释 a b\ncn/company/x flag\n"); err == nil || !strings.Contains(err.Error(), "cn/company/x flag") {
+		t.Errorf("修正表缺列时得到 %v", err)
+	}
+	if c, err := parseCorrections("#注释 a b\n\n"); err != nil || len(c) != 0 {
+		t.Errorf("注释和空行得到 %v, %v", c, err)
+	}
+}
+
 func squeeze(s string) string {
 	for strings.Contains(s, "  ") {
 		s = strings.ReplaceAll(s, "  ", " ")
@@ -123,6 +156,7 @@ func squeeze(s string) string {
 // 示例与代码不符时必须失败，并给出可直接写入修正表的一行。
 func TestGenerateRejectsUnrecordedDifferences(t *testing.T) {
 	tests := []struct{ name, response, want string }{
+		{"未列出的参数", rows(``), "cn/company/x request.date String"},
 		{"未列出的字段", rows(`{"flag":true}`), "cn/company/x flag Boolean"},
 		{"类型不符", rows(`{"name":1}`), "cn/company/x name Number"},
 		{"未列出的嵌套字段", rows(`{"list":[{"at":"2026-09-30T00:00:00+08:00"}]}`), "cn/company/x list.$.at Date"},
@@ -131,7 +165,7 @@ func TestGenerateRejectsUnrecordedDifferences(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			_, err := generate("cn/company/x", page(codeParam, nameField, `{}`, tt.response), nil)
+			_, err := generate("cn/company/x", page(codeParam, nameField, `{"stockCode":"300750","date":"2026-12-22"}`, tt.response), nil)
 			if err == nil || !strings.Contains(err.Error(), tt.want) {
 				t.Errorf("得到 %v，期望包含 %q", err, tt.want)
 			}

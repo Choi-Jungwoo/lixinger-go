@@ -32,15 +32,14 @@ var correctionsText string
 func main() {
 	log.SetFlags(0)
 	out := flag.String("out", ".", "输出目录")
-	cache := flag.String("cache", "", "文档缓存目录，已有的页面不再下载")
 	flag.Parse()
-	if err := run(*out, *cache); err != nil {
+	if err := run(*out); err != nil {
 		log.Fatal(err)
 	}
 }
 
-func run(out, cache string) error {
-	index, err := fetch(indexURL, "url-doc", cache)
+func run(out string) error {
+	index, err := fetch(indexURL)
 	if err != nil {
 		return err
 	}
@@ -54,7 +53,15 @@ func run(out, cache string) error {
 		return fmt.Errorf("%s 中没有 %s 接口", indexURL, scope)
 	}
 
-	corrections := parseCorrections(correctionsText)
+	corrections, err := parseCorrections(correctionsText)
+	if err != nil {
+		return err
+	}
+	for name := range corrections {
+		if !slices.Contains(names, name) {
+			return fmt.Errorf("修正表中的 %s 不在文档目录里", name)
+		}
+	}
 	sources := make([]string, len(names))
 	errs := make([]error, len(names))
 	limit := make(chan struct{}, 6)
@@ -63,7 +70,7 @@ func run(out, cache string) error {
 		wg.Go(func() {
 			limit <- struct{}{}
 			defer func() { <-limit }()
-			page, err := fetch(docURL+name, name, cache)
+			page, err := fetch(docURL + name)
 			if err == nil {
 				sources[i], err = generate(name, page, corrections)
 			}
@@ -84,13 +91,7 @@ func run(out, cache string) error {
 	return nil
 }
 
-func fetch(url, name, cache string) (string, error) {
-	file := filepath.Join(cache, strings.ReplaceAll(name, "/", "__")+".html")
-	if cache != "" {
-		if b, err := os.ReadFile(file); err == nil {
-			return string(b), nil
-		}
-	}
+func fetch(url string) (string, error) {
 	resp, err := http.Get(url)
 	if err != nil {
 		return "", err
@@ -103,26 +104,27 @@ func fetch(url, name, cache string) (string, error) {
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("%s: %s", url, resp.Status)
 	}
-	if cache != "" {
-		if err := os.WriteFile(file, b, 0o644); err != nil {
-			return "", err
-		}
-	}
 	return string(b), nil
 }
 
 // correction 是修正表中的一行。
 type correction struct{ path, typ string }
 
-// parseCorrections 解析修正表，每行为「请求名 字段路径 类型」，# 开头为注释。
-func parseCorrections(s string) map[string][]correction {
+// parseCorrections 解析修正表，每行为「请求名 路径 类型」，# 开头为注释。
+func parseCorrections(s string) (map[string][]correction, error) {
 	m := map[string][]correction{}
 	for line := range strings.Lines(s) {
-		if f := strings.Fields(line); len(f) == 3 && f[0] != "#" {
-			m[f[0]] = append(m[f[0]], correction{f[1], f[2]})
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
 		}
+		f := strings.Fields(line)
+		if len(f) != 3 {
+			return nil, fmt.Errorf("修正表应有 3 列: %s", line)
+		}
+		m[f[0]] = append(m[f[0]], correction{f[1], f[2]})
 	}
-	return m
+	return m, nil
 }
 
 func generate(name, page string, corrections map[string][]correction) (string, error) {
@@ -131,7 +133,15 @@ func generate(name, page string, corrections map[string][]correction) (string, e
 		return "", fmt.Errorf("%s: %w", name, err)
 	}
 	for _, c := range corrections[name] {
-		doc.correct(c)
+		if err := doc.correct(c); err != nil {
+			return "", fmt.Errorf("%s: %w", name, err)
+		}
+	}
+	if len(doc.fields) == 0 {
+		return "", fmt.Errorf("%s: 没有返回字段，页面结构可能已变化", name)
+	}
+	if !doc.hasRows() {
+		log.Printf("注意: %s 的文档示例没有数据，返回字段未经核对", name)
 	}
 	if err := doc.checkExamples(); err != nil {
 		return "", err

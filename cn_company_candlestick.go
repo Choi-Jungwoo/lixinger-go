@@ -84,6 +84,7 @@ type CnCompanyCandlestickRequest struct {
 }
 
 // CnCompanyCandlestick 是K线数据API返回的一行数据。
+// 不同复权类型数据字段均相同。
 type CnCompanyCandlestick struct {
 	// 数据时间
 	Date time.Time `json:"date"`

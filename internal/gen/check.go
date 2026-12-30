@@ -18,20 +18,23 @@ func (d *document) checkExamples() error {
 		}
 	}
 	for _, e := range d.examples {
-		for _, k := range slices.Sorted(maps.Keys(e.response)) {
-			if k == "code" || k == "message" || k == "data" {
-				continue
+		for _, k := range slices.Sorted(maps.Keys(e.request)) {
+			if k != "token" && d.param(k) == nil {
+				report(requestPrefix+k, typeOf(e.request[k]))
 			}
-			if f := lookup(d.fields, k); f == nil || f.typ != typeEnvelope {
+		}
+		for _, k := range slices.Sorted(maps.Keys(e.response)) {
+			if known := []string{"code", "message", "data"}; !slices.Contains(known, k) && (k != "total" || d.total == nil) {
 				report(k, typeEnvelope)
 			}
 		}
+		metrics, _ := e.request["metricsList"].([]any)
 		rows, ok := e.response["data"].([]any)
 		if !ok {
 			return fmt.Errorf("%s: 示例的 data 不是数组", d.name)
 		}
 		for _, row := range rows {
-			d.check(row, d.fields, "", e.metrics, report)
+			d.check(row, d.fields, "", metrics, report)
 		}
 	}
 	if missing == nil {
@@ -40,7 +43,7 @@ func (d *document) checkExamples() error {
 	return errors.New(strings.Join(missing, "\n"))
 }
 
-func (d *document) check(row any, fields []*field, prefix string, metrics []string, report func(path, typ string)) {
+func (d *document) check(row any, fields []*field, prefix string, metrics []any, report func(path, typ string)) {
 	object, ok := row.(map[string]any)
 	if !ok {
 		report(strings.TrimSuffix(prefix, ".$."), "非对象")
@@ -80,8 +83,8 @@ func (d *document) check(row any, fields []*field, prefix string, metrics []stri
 }
 
 // isMetric 判断 k 是否为请求过的指标键，或其第一段。
-func isMetric(k string, metrics []string) bool {
-	return slices.ContainsFunc(metrics, func(m string) bool { return m == k || strings.HasPrefix(m, k+".") })
+func isMetric(k string, metrics []any) bool {
+	return slices.ContainsFunc(metrics, func(m any) bool { return m == k || strings.HasPrefix(fmt.Sprint(m), k+".") })
 }
 
 func lookup(fields []*field, name string) *field {

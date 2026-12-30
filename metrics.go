@@ -8,6 +8,7 @@ import (
 
 // unmarshalMetrics 解码一行指标数据。field 返回固定字段的指针，其余成员按指标键写入 metrics。
 // 财报接口返回嵌套对象（q → ps → toi → t），拍平后的键与请求中的 metricsList 一致。
+// 顶层的其他值是服务端新增的普通字段，与普通结构体一样忽略。
 func unmarshalMetrics(dec *jsontext.Decoder, metrics *map[string]float64, field func(name string) any) error {
 	if k := dec.PeekKind(); k != '{' {
 		return fmt.Errorf("指标数据应为 JSON 对象，实际为 %v", k)
@@ -23,8 +24,10 @@ func unmarshalMetrics(dec *jsontext.Decoder, metrics *map[string]float64, field 
 		name := t.String()
 		if p := field(name); p != nil {
 			err = json.UnmarshalDecode(dec, p)
-		} else {
+		} else if k := dec.PeekKind(); k == '{' || k == '0' {
 			err = flatten(dec, name, metrics)
+		} else {
+			err = dec.SkipValue()
 		}
 		if err != nil {
 			return err
@@ -65,8 +68,9 @@ func flatten(dec *jsontext.Decoder, key string, metrics *map[string]float64) err
 		}
 		(*metrics)[key] = v
 		return nil
-	default:
-		// null 表示没有值，不能记成 0；其他类型不是指标，与普通结构体一样忽略未知成员。
+	case 'n': // 没有值，不能记成 0
 		return dec.SkipValue()
+	default:
+		return fmt.Errorf("指标 %s 不是数字", key)
 	}
 }

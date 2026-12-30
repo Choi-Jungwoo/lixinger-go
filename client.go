@@ -7,6 +7,8 @@
 // 字符串缺失时为空，日期缺失时 IsZero 为 true。
 //
 // 日期是北京时间零点。转成 UTC 后再取日期会早一天。
+//
+// 文本中残缺的字符会替换为 U+FFFD，需要原文时使用 [Client.Raw]。
 package lixinger
 
 import (
@@ -48,6 +50,9 @@ type APIError struct {
 }
 
 func (e *APIError) Error() string {
+	if e.Name == "" {
+		return fmt.Sprintf("lixinger: HTTP %d: %s", e.StatusCode, e.Message)
+	}
 	return fmt.Sprintf("lixinger: HTTP %d %s: %s", e.StatusCode, e.Name, e.Message)
 }
 
@@ -76,8 +81,9 @@ func (c *Client) Raw(ctx context.Context, name string, req any) ([]byte, error) 
 const codeSuccess = 1
 
 type status struct {
-	Code  int `json:"code"`
-	Error struct {
+	Code    int    `json:"code"`
+	Message string `json:"message"`
+	Error   struct {
 		Name     string `json:"name"`
 		Message  string `json:"message"`
 		Messages []struct {
@@ -97,6 +103,9 @@ func (s *status) apiError(statusCode int) *APIError {
 			e.Message += fmt.Sprint(p) + ": "
 		}
 		e.Message += m.Message
+	}
+	if e.Message == "" {
+		e.Message = s.Message
 	}
 	return e
 }
@@ -166,10 +175,17 @@ func (c *Client) post(ctx context.Context, name string, req any) (*http.Response
 	}
 
 	defer resp.Body.Close()
-	text, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
-	var s status
-	if json.Unmarshal(text, &s, decodeOptions) != nil {
-		return nil, &APIError{StatusCode: resp.StatusCode, Message: strings.TrimSpace(string(text))}
+	text, err := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+	if err != nil {
+		return nil, fmt.Errorf("lixinger: 读取 %s 的 HTTP %d 响应: %w", name, resp.StatusCode, err)
 	}
-	return nil, s.apiError(resp.StatusCode)
+	e := &APIError{StatusCode: resp.StatusCode}
+	var s status
+	if json.Unmarshal(text, &s, decodeOptions) == nil {
+		e = s.apiError(resp.StatusCode)
+	}
+	if e.Message == "" { // 不是约定的错误格式，保留原文
+		e.Message = strings.TrimSpace(string(text))
+	}
+	return nil, e
 }

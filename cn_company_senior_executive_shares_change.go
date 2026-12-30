@@ -18,6 +18,7 @@ import (
 //   - startDate: 可选，String: YYYY-MM-DD(北京时间)
 //   - endDate: 可选，String: YYYY-MM-DD(北京时间)
 //   - limit: 可选，Number
+//   - date: 可选，String
 //
 // 请求: POST https://open.lixinger.com/api/cn/company/senior-executive-shares-change
 //
@@ -50,6 +51,11 @@ type CnCompanySeniorExecutiveSharesChangeRequest struct {
 	//
 	// 可选，Number
 	Limit int `json:"limit,omitzero"`
+
+	// 文档参数表未列出，见于文档示例。
+	//
+	// 可选，String
+	Date string `json:"date,omitzero"`
 }
 
 // CnCompanySeniorExecutiveSharesChange 是高管增减持API返回的一行数据。
