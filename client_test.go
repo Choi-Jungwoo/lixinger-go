@@ -12,6 +12,7 @@ import (
 	"testing/iotest"
 
 	"github.com/Choi-Jungwoo/lixinger-go/cncompany"
+	"github.com/Choi-Jungwoo/lixinger-go/cnindex"
 )
 
 type transport func(*http.Request) (*http.Response, error)
@@ -191,6 +192,26 @@ func TestCompanyParamsAndTotal(t *testing.T) {
 	want := map[string]any{"token": "secret", "isMutualMarketHaFlag": false, "pageIndex": 0.0}
 	if !reflect.DeepEqual(got.params, want) {
 		t.Errorf("参数 %v，期望 %v", got.params, want)
+	}
+}
+
+// 数据节选自官方文档示例。文档把 stockName 标为 String，实际是对象。
+func TestCnIndex(t *testing.T) {
+	c, got := serve(200, `{"code":1,"message":"success","data":[{"stockCode":"000016","constituents":[
+		{"stockCode":"600028","areaCode":"cn","market":"a","stockName":{"cmn_hans_cn":"中国石化","en":"Sinopec"}}]}]}`)
+	rows, err := c.CnIndex.Constituents(t.Context(), &cnindex.ConstituentsRequest{StockCodes: []string{"000016"}, Date: "latest"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "POST https://open.lixinger.com/api/cn/index/constituents"; got.url != want {
+		t.Errorf("请求 %s，期望 %s", got.url, want)
+	}
+	want := []cnindex.Constituents{{StockCode: "000016", Constituents: []cnindex.ConstituentsConstituents{{
+		StockCode: "600028", AreaCode: "cn", Market: "a",
+		StockName: &cnindex.ConstituentsConstituentsStockName{CmnHansCn: "中国石化", En: "Sinopec"},
+	}}}}
+	if !reflect.DeepEqual(rows, want) {
+		t.Errorf("得到 %+v，期望 %+v", rows, want)
 	}
 }
 

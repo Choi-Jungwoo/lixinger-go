@@ -163,8 +163,9 @@ func (d *document) correct(c correction) error {
 		d.params = append(d.params, param{name, false, c.typ, []string{"文档参数表未列出，见于文档示例。"}})
 		return nil
 	}
+	typ, inferred := strings.CutSuffix(c.typ, "?")
 	f := d.field(c.path)
-	if c.typ == typeEnvelope {
+	if typ == typeEnvelope {
 		if c.path != "total" {
 			return fmt.Errorf("不支持顶层字段 %s", c.path)
 		}
@@ -173,12 +174,14 @@ func (d *document) correct(c correction) error {
 		return nil
 	}
 	switch {
+	case inferred:
+		f.desc = append(f.desc, "文档字段表未列出，也没有示例，类型为推断。")
 	case f.desc == nil && f.children == nil:
 		f.desc = []string{"文档字段表未列出，见于实际响应。"}
-	case f.typ != c.typ:
-		f.desc = append(f.desc, "", fmt.Sprintf("文档标注类型为 %s，实际为 %s。", f.typ, c.typ))
+	case f.typ != typ:
+		f.desc = append(f.desc, "", fmt.Sprintf("文档标注类型为 %s，实际为 %s。", f.typ, typ))
 	}
-	f.typ = c.typ
+	f.typ = typ
 	return nil
 }
 

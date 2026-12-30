@@ -3,6 +3,7 @@
 # 类型沿用文档写法（Number、String、Date、Boolean、Array），另有：
 #   Object    单个对象
 #   Envelope  位于响应顶层、不在 data 行内的字段，目前只支持 total
+# 类型后加 ? 表示没有见过对应的响应，按同类接口推断。
 
 cn/company total Envelope
 cn/company mutualMarketFlag Boolean
@@ -99,9 +100,77 @@ cn/company/margin-trading-and-securities-lending securitiesNetSellAmount Number
 cn/company/market-data/mutual-market dailyTopTenList.$.stockName Object
 cn/company/market-data/mutual-market dailyTopTenList.$.stockName.$.en String
 
+cn/index/constituents constituents.$.stockName Object
+cn/index/constituents constituents.$.stockName.$.cmn_hans_cn String
+cn/index/constituents constituents.$.stockName.$.en String
+cn/index/constituent-weightings stockName Object
+cn/index/constituent-weightings stockName.$.cmn_hans_cn String
+cn/index/constituent-weightings stockName.$.en String
+cn/index/candlestick volume Number
+cn/index/fundamental date Date
+cn/index/fundamental stockCode String
+cn/index/fs/non_financial currency String
+cn/index/fs/non_financial date Date
+cn/index/fs/non_financial reportDate Date
+cn/index/fs/non_financial reportType String
+cn/index/fs/non_financial standardDate Date
+cn/index/fs/non_financial stockCode String
+cn/index/hot/mm_ha mm_sh_nba_d1 Number
+cn/index/hot/mm_ha mm_sh_nba_d120 Number
+cn/index/hot/mm_ha mm_sh_nba_d20 Number
+cn/index/hot/mm_ha mm_sh_nba_d240 Number
+cn/index/hot/mm_ha mm_sh_nba_d5 Number
+cn/index/hot/mm_ha mm_sh_nba_d60 Number
+cn/index/hot/mm_ha mm_sh_nba_ys Number
+cn/index/hot/mm_ha mm_sha_mc_rc_d1 Number
+cn/index/hot/mm_ha mm_sha_mc_rc_d120 Number
+cn/index/hot/mm_ha mm_sha_mc_rc_d20 Number
+cn/index/hot/mm_ha mm_sha_mc_rc_d240 Number
+cn/index/hot/mm_ha mm_sha_mc_rc_d5 Number
+cn/index/hot/mm_ha mm_sha_mc_rc_d60 Number
+cn/index/hot/mm_ha spc Number
+cn/index/hot/mtasl sb_mc_rc_d1 Number
+cn/index/hot/mtasl sb_mc_rc_d120 Number
+cn/index/hot/mtasl sb_mc_rc_d20 Number
+cn/index/hot/mtasl sb_mc_rc_d5 Number
+cn/index/hot/mtasl sb_mc_rc_d60 Number
+cn/index/hot/mtasl spc Number
+cn/index/hot/cp cpc_fs Number
+cn/index/hot/cp cpc_y10 Number
+cn/index/hot/cp cpc_y2 Number
+cn/index/hot/cp cpc_y3 Number
+cn/index/hot/cp cpc_y5 Number
+cn/index/hot/tr_cp tr_cpc_fs Number
+cn/index/hot/tr_cp tr_cpc_y10 Number
+cn/index/hot/tr_cp tr_cpc_y2 Number
+cn/index/hot/tr_cp tr_cpc_y3 Number
+cn/index/hot/tr_cp tr_cpc_y5 Number
+cn/index/hot/ifet_sni spc Number
+
+# 非数字的指标，文档没有示例
+cn/index/fundamental launchDate Date?
+
 # 文档示例请求失败，按同类接口补充
-cn/company/fundamental/non_financial date Date
-cn/company/fundamental/non_financial stockCode String
+cn/company/fundamental/non_financial date Date?
+cn/company/fundamental/non_financial stockCode String?
+cn/index/fs/hybrid date Date?
+cn/index/fs/hybrid reportDate Date?
+cn/index/fs/hybrid standardDate Date?
+cn/index/fs/hybrid stockCode String?
+cn/index/fs/hybrid reportType String?
+cn/index/fs/hybrid currency String?
+cn/index/fs/bank date Date?
+cn/index/fs/bank reportDate Date?
+cn/index/fs/bank standardDate Date?
+cn/index/fs/bank stockCode String?
+cn/index/fs/bank reportType String?
+cn/index/fs/bank currency String?
+cn/index/fs/security date Date?
+cn/index/fs/security reportDate Date?
+cn/index/fs/security standardDate Date?
+cn/index/fs/security stockCode String?
+cn/index/fs/security reportType String?
+cn/index/fs/security currency String?
 
 # 文档参数表未列出，但示例「通过日期获取」用到
 cn/company/senior-executive-shares-change request.date String

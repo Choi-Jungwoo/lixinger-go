@@ -143,9 +143,9 @@ type FundamentalNonFinancialRequest struct {
 
 // FundamentalNonFinancial 是基本面数据API返回的一行数据。
 type FundamentalNonFinancial struct {
-	// 文档字段表未列出，见于实际响应。
+	// 文档字段表未列出，也没有示例，类型为推断。
 	Date time.Time `json:"date"`
-	// 文档字段表未列出，见于实际响应。
+	// 文档字段表未列出，也没有示例，类型为推断。
 	StockCode string `json:"stockCode"`
 	// 指标值，键与请求中的 metricsList 一致。没有值的指标不在其中。
 	Metrics map[string]float64 `json:",embed"`

@@ -82,11 +82,33 @@ func TestGenerate(t *testing.T) {
 			},
 		},
 		{
+			name:        "没有见过响应的字段",
+			request:     "cn/index/fundamental",
+			html:        page(codeParam, nameField, `{}`, rows(``)),
+			corrections: "cn/index/fundamental launchDate Date?",
+			want:        []string{"// 文档字段表未列出，也没有示例，类型为推断。\n\tLaunchDate time.Time `json:\"launchDate\"`"},
+		},
+		{
 			name:        "参数表未列出的参数",
 			request:     "cn/company/block-deal",
 			html:        page(codeParam, nameField, `{"date":"2026-12-22","token":"***"}`, rows(``)),
 			corrections: "cn/company/block-deal request.date String",
 			want:        []string{"// 文档参数表未列出，见于文档示例。\n\t//\n\t// 可选，String\n\tDate string `json:\"date,omitzero\"`"},
+		},
+		{
+			name:    "其他范围",
+			request: "cn/index/hot/tr_cp",
+			html:    page(codeParam, nameField, `{}`, rows(``)),
+			want: []string{
+				"package cnindex\n", "func (s *Service) HotTrCp(ctx context.Context, req *HotTrCpRequest) ([]HotTrCp, error)",
+				`"cn/index/hot/tr_cp"`,
+			},
+		},
+		{
+			name:    "与范围同名的接口",
+			request: "cn/index",
+			html:    page(codeParam, nameField, `{}`, rows(``)),
+			want:    []string{"func (s *Service) Index(ctx context.Context, req *IndexRequest) ([]Index, error)"},
 		},
 		{
 			name:    "指标",
@@ -152,6 +174,14 @@ func squeeze(s string) string {
 		s = strings.ReplaceAll(s, "  ", " ")
 	}
 	return s
+}
+
+// 指标接口的页面可能没有返回数据表，此时要列出示例中的字段。
+func TestGenerateWithoutFieldTable(t *testing.T) {
+	_, err := generate("cn/index/x", page(codeParam, ``, `{}`, rows(`{"stockCode":"000016"}`)), nil)
+	if want := "cn/index/x stockCode String"; err == nil || !strings.Contains(err.Error(), want) {
+		t.Errorf("得到 %v，期望包含 %q", err, want)
+	}
 }
 
 // 示例与代码不符时必须失败，并给出可直接写入修正表的一行。

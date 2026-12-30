@@ -23,9 +23,22 @@ import (
 const (
 	indexURL = "https://www.lixinger.com/api/open-api/url-doc"
 	docURL   = "https://www.lixinger.com/api/open-api/html-doc/"
-	scope    = "cn/company" // 当前接入的接口范围，对应一个包
-	pkg      = "cncompany"
 )
+
+// scopes 是已接入的请求名前缀，每个前缀对应一个包，例如 cn/company → cncompany。
+var scopes = []string{"cn/company", "cn/index"}
+
+// scopeOf 返回请求名所属的前缀，未接入时返回空。
+func scopeOf(name string) string {
+	for _, s := range scopes {
+		if name == s || strings.HasPrefix(name, s+"/") {
+			return s
+		}
+	}
+	return ""
+}
+
+func pkgOf(scope string) string { return strings.ReplaceAll(scope, "/", "") }
 
 //go:embed corrections.txt
 var correctionsText string
@@ -46,12 +59,14 @@ func run(out string) error {
 	}
 	var names []string
 	for _, m := range regexp.MustCompile(`href="`+regexp.QuoteMeta(docURL)+`([^"]+)"`).FindAllStringSubmatch(index, -1) {
-		if name := m[1]; (name == scope || strings.HasPrefix(name, scope+"/")) && !slices.Contains(names, name) {
+		if name := m[1]; scopeOf(name) != "" && !slices.Contains(names, name) {
 			names = append(names, name)
 		}
 	}
-	if len(names) == 0 {
-		return fmt.Errorf("%s 中没有 %s 接口", indexURL, scope)
+	for _, s := range scopes {
+		if !slices.Contains(names, s) {
+			return fmt.Errorf("%s 中没有 %s 接口", indexURL, s)
+		}
 	}
 
 	corrections, err := parseCorrections(correctionsText)
@@ -84,7 +99,7 @@ func run(out string) error {
 	}
 	for i, name := range names {
 		file := strings.NewReplacer("/", "_", "-", "_").Replace(localName(name)) + ".go"
-		if err := os.WriteFile(filepath.Join(out, pkg, file), []byte(sources[i]), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(out, pkgOf(scopeOf(name)), file), []byte(sources[i]), 0o644); err != nil {
 			return err
 		}
 	}
@@ -138,14 +153,14 @@ func generate(name, page string, corrections map[string][]correction) (string, e
 			return "", fmt.Errorf("%s: %w", name, err)
 		}
 	}
+	if err := doc.checkExamples(); err != nil {
+		return "", err
+	}
 	if len(doc.fields) == 0 {
 		return "", fmt.Errorf("%s: 没有返回字段，页面结构可能已变化", name)
 	}
 	if !doc.hasRows() {
 		log.Printf("注意: %s 的文档示例没有数据，返回字段未经核对", name)
-	}
-	if err := doc.checkExamples(); err != nil {
-		return "", err
 	}
 	return doc.render()
 }

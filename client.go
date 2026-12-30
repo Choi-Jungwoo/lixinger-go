@@ -22,6 +22,7 @@ import (
 	"strings"
 
 	"github.com/Choi-Jungwoo/lixinger-go/cncompany"
+	"github.com/Choi-Jungwoo/lixinger-go/cnindex"
 	"github.com/Choi-Jungwoo/lixinger-go/internal/wire"
 )
 
@@ -39,6 +40,7 @@ type Client struct {
 	HTTPClient *http.Client
 
 	CnCompany *cncompany.Service // 大陆公司接口
+	CnIndex   *cnindex.Service   // 大陆指数接口
 
 	token string
 }
@@ -47,6 +49,7 @@ type Client struct {
 func New(token string) *Client {
 	c := &Client{token: token}
 	c.CnCompany = cncompany.New(c.call)
+	c.CnIndex = cnindex.New(c.call)
 	return c
 }
 

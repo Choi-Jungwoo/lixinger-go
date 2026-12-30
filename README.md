@@ -2,7 +2,12 @@
 
 [理杏仁开放平台](https://www.lixinger.com/api/open-api/url-doc) HTTP API 的 Go 封装，零第三方依赖，需要 Go 1.27 以上。
 
-目前覆盖「大陆 / 公司接口」全部 54 个接口。
+目前覆盖：
+
+| 文档分类 | 接口数 | 调用方式 | 包 |
+| --- | --- | --- | --- |
+| 大陆 / 公司接口 | 54 | `client.CnCompany` | `cncompany` |
+| 大陆 / 指数接口 | 21 | `client.CnIndex` | `cnindex` |
 
 ## 安装
 
@@ -51,7 +56,7 @@ func main() {
 
 ### 基本面和财报指标
 
-`fundamental` 和 `fs` 类接口按需选取指标，结果在 `Metrics` 中，键与请求的 `MetricsList` 一致。可选的指标列在 `MetricsList` 字段的注释里。
+`fundamental` 和 `fs` 类接口按需选取指标，结果在 `Metrics` 中，键与请求的 `MetricsList` 一致。唯一的例外是指数的 `launchDate`，它是日期，结果在 `LaunchDate` 字段中。可选的指标列在 `MetricsList` 字段的注释里。
 
 ```go
 rows, err := client.CnCompany.FsNonFinancial(ctx, &cncompany.FsNonFinancialRequest{
@@ -81,7 +86,7 @@ if e, ok := errors.AsType[*lixinger.APIError](err); ok && e.StatusCode == http.S
 
 ## 约定
 
-- **包和方法名**由请求名转换而来：`cn/company/hot/tr_dri` 对应 `client.CnCompany.HotTrDri`，参数和返回类型在 `cncompany` 包中；`cn/company` 本身对应 `client.CnCompany.Company`。参数、描述和文档链接都在注释里。
+- **包和方法名**由请求名转换而来：`cn/company/hot/tr_dri` 对应 `client.CnCompany.HotTrDri`，参数和返回类型在 `cncompany` 包中；`cn/company` 本身对应 `client.CnCompany.Company`。其他包同理。参数、描述和文档链接都在注释里。
 - **缺失值**：数字和布尔字段是指针，`nil` 表示服务端没有返回，与 `0`、`false` 不同。没有值的指标不会出现在 `Metrics` 中。
 - **可选参数**为零值时不发送。可选布尔参数是指针，需要传 `false` 时写 `new(false)`。
 - **日期**是北京时间零点，转成 UTC 后再取日期会早一天。
@@ -112,7 +117,7 @@ mise run generate  # 从官方文档重新生成接口代码
 mise run test      # 静态检查和测试，不访问网络
 ```
 
-`cncompany` 中除 `service.go` 外都由 `internal/gen` 生成，不要手改。官方文档与实际响应不一致时，在 `internal/gen/corrections.txt` 中登记；文档示例里出现未登记的差异时，生成会失败并输出需要补充的行。
+`cncompany` 和 `cnindex` 中除 `service.go` 外都由 `internal/gen` 生成，不要手改。官方文档与实际响应不一致时，在 `internal/gen/corrections.txt` 中登记；文档示例里出现未登记的差异时，生成会失败并输出需要补充的行。
 
 ## 许可证
 
