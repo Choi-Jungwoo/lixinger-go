@@ -1,6 +1,8 @@
 name: test
 
-on: push
+on:
+  push:
+    branches: ["**"] # 只写 branches，推送 tag 时不触发
 
 permissions:
   contents: read
