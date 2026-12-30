@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"github.com/Choi-Jungwoo/lixinger-go"
+	"github.com/Choi-Jungwoo/lixinger-go/cncompany"
 )
 
 func main() {
@@ -32,7 +33,7 @@ func main() {
 	defer cancel()
 
 	client := lixinger.New(os.Getenv("LIXINGER_TOKEN"))
-	rows, err := client.CnCompanyCandlestick(ctx, &lixinger.CnCompanyCandlestickRequest{
+	rows, err := client.CnCompany.Candlestick(ctx, &cncompany.CandlestickRequest{
 		StockCode: "600519",
 		Type:      "lxr_fc_rights", // 理杏仁前复权
 		StartDate: "2026-12-01",
@@ -53,7 +54,7 @@ func main() {
 `fundamental` 和 `fs` 类接口按需选取指标，结果在 `Metrics` 中，键与请求的 `MetricsList` 一致。可选的指标列在 `MetricsList` 字段的注释里。
 
 ```go
-rows, err := client.CnCompanyFsNonFinancial(ctx, &lixinger.CnCompanyFsNonFinancialRequest{
+rows, err := client.CnCompany.FsNonFinancial(ctx, &cncompany.FsNonFinancialRequest{
 	StockCodes:  []string{"300750", "600519"},
 	Date:        "latest",
 	MetricsList: []string{"q.ps.toi.t"}, // 营业总收入，季度累积
@@ -80,12 +81,12 @@ if e, ok := errors.AsType[*lixinger.APIError](err); ok && e.StatusCode == http.S
 
 ## 约定
 
-- **方法名**由请求名转换而来：`cn/company/hot/tr_dri` 对应 `CnCompanyHotTrDri`。参数、描述和文档链接都在注释里。
+- **包和方法名**由请求名转换而来：`cn/company/hot/tr_dri` 对应 `client.CnCompany.HotTrDri`，参数和返回类型在 `cncompany` 包中；`cn/company` 本身对应 `client.CnCompany.Company`。参数、描述和文档链接都在注释里。
 - **缺失值**：数字和布尔字段是指针，`nil` 表示服务端没有返回，与 `0`、`false` 不同。没有值的指标不会出现在 `Metrics` 中。
 - **可选参数**为零值时不发送。可选布尔参数是指针，需要传 `false` 时写 `new(false)`。
 - **日期**是北京时间零点，转成 UTC 后再取日期会早一天。
 - **没有数据**不算错误，返回空切片。
-- **分页**：`CnCompany` 每页 500 条，总数在 `Total` 中；`hot` 类接口不返回总数，某页不足 `PageSize`（默认 100）条即为最后一页。
+- **分页**：`CnCompany.Company` 每页 500 条，总数在 `Total` 中；`hot` 类接口不返回总数，某页不足 `PageSize`（默认 100）条即为最后一页。
 - **超时**由 `context` 控制。
 
 ## 原始响应
@@ -93,7 +94,7 @@ if e, ok := errors.AsType[*lixinger.APIError](err); ok && e.StatusCode == http.S
 `Raw` 原样返回响应体，适合先存原文、以后再解析。类型化方法会忽略它不认识的字段，`Raw` 不会。
 
 ```go
-body, err := client.Raw(ctx, "cn/company/profile", &lixinger.CnCompanyProfileRequest{
+body, err := client.Raw(ctx, "cn/company/profile", &cncompany.ProfileRequest{
 	StockCodes: []string{"300750"},
 })
 ```
@@ -111,7 +112,7 @@ mise run generate  # 从官方文档重新生成接口代码
 mise run test      # 静态检查和测试，不访问网络
 ```
 
-`cn_company*.go` 由 `internal/gen` 生成，不要手改。官方文档与实际响应不一致时，在 `internal/gen/corrections.txt` 中登记；文档示例里出现未登记的差异时，生成会失败并输出需要补充的行。
+`cncompany` 中除 `service.go` 外都由 `internal/gen` 生成，不要手改。官方文档与实际响应不一致时，在 `internal/gen/corrections.txt` 中登记；文档示例里出现未登记的差异时，生成会失败并输出需要补充的行。
 
 ## 许可证
 

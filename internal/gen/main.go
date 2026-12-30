@@ -23,7 +23,8 @@ import (
 const (
 	indexURL = "https://www.lixinger.com/api/open-api/url-doc"
 	docURL   = "https://www.lixinger.com/api/open-api/html-doc/"
-	scope    = "cn/company" // 当前接入的接口范围
+	scope    = "cn/company" // 当前接入的接口范围，对应一个包
+	pkg      = "cncompany"
 )
 
 //go:embed corrections.txt
@@ -31,7 +32,7 @@ var correctionsText string
 
 func main() {
 	log.SetFlags(0)
-	out := flag.String("out", ".", "输出目录")
+	out := flag.String("out", ".", "仓库根目录")
 	flag.Parse()
 	if err := run(*out); err != nil {
 		log.Fatal(err)
@@ -82,8 +83,8 @@ func run(out string) error {
 		return err // 有任何差异都不写文件，避免只更新一半
 	}
 	for i, name := range names {
-		file := strings.NewReplacer("/", "_", "-", "_").Replace(name) + ".go"
-		if err := os.WriteFile(filepath.Join(out, file), []byte(sources[i]), 0o644); err != nil {
+		file := strings.NewReplacer("/", "_", "-", "_").Replace(localName(name)) + ".go"
+		if err := os.WriteFile(filepath.Join(out, pkg, file), []byte(sources[i]), 0o644); err != nil {
 			return err
 		}
 	}

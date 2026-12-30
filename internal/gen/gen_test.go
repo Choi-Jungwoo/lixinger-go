@@ -37,7 +37,7 @@ func TestGenerate(t *testing.T) {
 				`<tr><td>limit</td><td>No</td><td>Number</td><td><span class="skill-desc">数量</span><span class="skill-constraint">仅在范围查询时生效。</span></td></tr>`+
 				`<tr><td>isDeListed</td><td>No</td><td>Boolean</td><td>是否退市</td></tr>`, nameField, `{}`, rows(``)),
 			want: []string{
-				"func (c *Client) CnCompanyBlockDeal(ctx context.Context, req *CnCompanyBlockDealRequest) ([]CnCompanyBlockDeal, error)",
+				"package cncompany\n", "func (s *Service) BlockDeal(ctx context.Context, req *BlockDealRequest) ([]BlockDeal, error)",
 				"https://www.lixinger.com/api/open-api/html-doc/cn/company/block-deal",
 				"StockCode string `json:\"stockCode\"`",
 				"Limit int `json:\"limit,omitzero\"`",
@@ -52,8 +52,8 @@ func TestGenerate(t *testing.T) {
 				`{}`, rows(`{"dataList":[{"ratio":0.1}],"top":{"ratio":null}}`)),
 			corrections: "cn/company/customers top Object",
 			want: []string{
-				"DataList []CnCompanyCustomersDataList `json:\"dataList\"`",
-				"Top *CnCompanyCustomersTop `json:\"top\"`",
+				"DataList []CustomersDataList `json:\"dataList\"`",
+				"Top *CustomersTop `json:\"top\"`",
 				"// 比例\n\tRatio *float64 `json:\"ratio\"`",
 			},
 		},
@@ -65,7 +65,7 @@ func TestGenerate(t *testing.T) {
 				`<li><span>排名</span>: <span>rank</span>: <span>(Number)</span></li><li><span>买入</span>: <span>buyTurnover</span>: <span>(Number)</span></li></ul></div></td></tr>`,
 				`{}`, rows(`{"topList":[{"rank":1}]}`)),
 			want: []string{
-				"// 前十\n\tTopList []CnCompanyMarketDataMutualMarketTopList `json:\"topList\"`",
+				"// 前十\n\tTopList []MarketDataMutualMarketTopList `json:\"topList\"`",
 				"// 买入\n\tBuyTurnover *float64 `json:\"buyTurnover\"`",
 			},
 		},
@@ -75,7 +75,8 @@ func TestGenerate(t *testing.T) {
 			html:        page(codeParam, `<tr><td>total</td><td>Number</td><td>总数</td></tr><tr><td>markets</td><td>String</td><td>互联互通</td></tr>`, `{}`, `{"code":1,"message":"","total":1,"data":[{"markets":["ha"],"flag":true}]}`),
 			corrections: "cn/company total Envelope\ncn/company markets Array\ncn/company flag Boolean",
 			want: []string{
-				"Total *int", "Data []CnCompany",
+				"func (s *Service) Company(ctx context.Context, req *CompanyRequest) (*CompanyResult, error)",
+				"Total *int", "Data []Company",
 				"// 互联互通\n\t//\n\t// 文档标注类型为 String，实际为 Array。\n\tMarkets []string `json:\"markets\"`",
 				"// 文档字段表未列出，见于实际响应。\n\tFlag *bool `json:\"flag\"`",
 			},

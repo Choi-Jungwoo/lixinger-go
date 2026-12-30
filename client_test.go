@@ -8,6 +8,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/Choi-Jungwoo/lixinger-go/cncompany"
 )
 
 type transport func(*http.Request) (*http.Response, error)
@@ -113,7 +115,7 @@ func TestAPIErrorWithoutName(t *testing.T) {
 // 指标变成非数字时必须报错，否则与「没有值」无法区分。
 func TestNonNumericMetric(t *testing.T) {
 	c, _ := serve(200, `{"code":1,"message":"success","data":[{"stockCode":"600016","q":{"ps":{"toi":{"t":"1.5"}}}}]}`)
-	rows, err := c.CnCompanyFsBank(t.Context(), nil)
+	rows, err := c.CnCompany.FsBank(t.Context(), nil)
 	if err == nil || !strings.Contains(err.Error(), "q.ps.toi.t") {
 		t.Errorf("得到 %+v, %v", rows, err)
 	}
@@ -124,13 +126,13 @@ func TestMetricsUseRequestedKeys(t *testing.T) {
 	c, got := serve(200, `{"code":1,"message":"success","data":[{"date":"2026-09-30T00:00:00+08:00","currency":"CNY",
 		"q":{"bs":{"ta":{"t":7860009000000},"fiaac":{"t":0},"gw":{"t":null}},"ps":{"nii_bi_r":{"t":0.7168,"t_y2y":-0.01}}},
 		"reportType":"third_quarterly_report","stockCode":"600016"}]}`)
-	rows, err := c.CnCompanyFsBank(t.Context(), &CnCompanyFsBankRequest{
+	rows, err := c.CnCompany.FsBank(t.Context(), &cncompany.FsBankRequest{
 		StockCodes: []string{"600016"}, Date: "latest", MetricsList: []string{"q.bs.ta.t"},
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []CnCompanyFsBank{{
+	want := []cncompany.FsBank{{
 		Date: rows[0].Date, StockCode: "600016", Currency: "CNY", ReportType: "third_quarterly_report",
 		Metrics: map[string]float64{"q.bs.ta.t": 7860009000000, "q.bs.fiaac.t": 0, "q.ps.nii_bi_r.t": 0.7168, "q.ps.nii_bi_r.t_y2y": -0.01},
 	}}
@@ -148,7 +150,7 @@ func TestMetricsUseRequestedKeys(t *testing.T) {
 
 func TestMetricsWithFlatKeys(t *testing.T) {
 	c, _ := serve(200, `{"code":1,"message":"success","data":[{"date":"2026-12-22T00:00:00+08:00","mc":152362816386.96,"stockCode":"600016","pe_ttm.y3.cvpos":0.8343},{"stockCode":"601398"}]}`)
-	rows, err := c.CnCompanyFundamentalBank(t.Context(), &CnCompanyFundamentalBankRequest{})
+	rows, err := c.CnCompany.FundamentalBank(t.Context(), &cncompany.FundamentalBankRequest{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -160,9 +162,9 @@ func TestMetricsWithFlatKeys(t *testing.T) {
 	}
 }
 
-func TestCnCompanyPaging(t *testing.T) {
+func TestTotal(t *testing.T) {
 	c, got := serve(200, `{"code":1,"message":"success","total":5681,"data":[{"stockCode":"688815","mutualMarketFlag":false}]}`)
-	r, err := c.CnCompany(t.Context(), &CnCompanyRequest{IsMutualMarketHaFlag: new(false)})
+	r, err := c.CnCompany.Company(t.Context(), &cncompany.CompanyRequest{IsMutualMarketHaFlag: new(false)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -179,7 +181,7 @@ func TestCnCompanyPaging(t *testing.T) {
 // 文本在代理对中间被截断时，不能让整批数据解码失败。
 func TestTruncatedSurrogatePair(t *testing.T) {
 	c, _ := serve(200, `{"code":1,"message":"success","data":[{"stockCode":"300750","companyName":"宁德\ud83d"}]}`)
-	rows, err := c.CnCompanyProfile(t.Context(), nil)
+	rows, err := c.CnCompany.Profile(t.Context(), nil)
 	if err != nil || rows[0].CompanyName != "宁德\ufffd" {
 		t.Errorf("得到 %+v, %v", rows, err)
 	}

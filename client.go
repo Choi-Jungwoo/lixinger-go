@@ -1,7 +1,7 @@
 // Package lixinger 封装理杏仁开放平台的 HTTP API。
 //
-// 每个接口对应 [Client] 的一个方法，方法名由请求名转换而来，
-// 例如 cn/company/hot/tr_dri 对应 [Client.CnCompanyHotTrDri]。
+// 接口按请求名的前缀分包，通过 [Client] 的字段调用，方法名由请求名的其余部分转换而来。
+// 例如 cn/company/hot/tr_dri 对应 client.CnCompany.HotTrDri，参数和返回类型在 cncompany 包中。
 //
 // 响应中的数字和布尔字段是指针，nil 表示服务端没有返回该值，与 0 或 false 不同。
 // 字符串缺失时为空，日期缺失时 IsZero 为 true。
@@ -20,6 +20,9 @@ import (
 	"io"
 	"net/http"
 	"strings"
+
+	"github.com/Choi-Jungwoo/lixinger-go/cncompany"
+	"github.com/Choi-Jungwoo/lixinger-go/internal/api"
 )
 
 const baseURL = "https://open.lixinger.com/api/"
@@ -34,12 +37,16 @@ type Client struct {
 	// 服务端强制要求 gzip，自定义的 [http.Transport] 不能设置 DisableCompression。
 	HTTPClient *http.Client
 
+	CnCompany *cncompany.Service // 大陆公司接口
+
 	token string
 }
 
 // New 用理杏仁开放平台的 token 创建客户端，token 会自动加入每个请求。
 func New(token string) *Client {
-	return &Client{token: token}
+	c := &Client{token: token}
+	c.CnCompany = cncompany.New(c.call)
+	return c
 }
 
 // APIError 是服务端返回的错误。
@@ -68,32 +75,19 @@ func (c *Client) Raw(ctx context.Context, name string, req any) ([]byte, error) 
 	if err != nil {
 		return nil, fmt.Errorf("lixinger: 读取 %s 响应: %w", name, err)
 	}
-	var s status
+	var s api.Status
 	if err := json.Unmarshal(body, &s, decodeOptions); err != nil {
 		return nil, fmt.Errorf("lixinger: 解析 %s 响应: %w", name, err)
 	}
 	if s.Code != codeSuccess {
-		return nil, s.apiError(resp.StatusCode)
+		return nil, newAPIError(resp.StatusCode, &s)
 	}
 	return body, nil
 }
 
 const codeSuccess = 1
 
-type status struct {
-	Code    int    `json:"code"`
-	Message string `json:"message"`
-	Error   struct {
-		Name     string `json:"name"`
-		Message  string `json:"message"`
-		Messages []struct {
-			Path    []any  `json:"path"`
-			Message string `json:"message"`
-		} `json:"messages"`
-	} `json:"error"`
-}
-
-func (s *status) apiError(statusCode int) *APIError {
+func newAPIError(statusCode int, s *api.Status) *APIError {
 	e := &APIError{StatusCode: statusCode, Name: s.Error.Name, Message: s.Error.Message}
 	for _, m := range s.Error.Messages {
 		if e.Message != "" {
@@ -110,34 +104,20 @@ func (s *status) apiError(statusCode int) *APIError {
 	return e
 }
 
-type response[T any] struct {
-	status
-	Total *int `json:"total"`
-	Data  []T  `json:"data"`
-}
-
-func call[T any](ctx context.Context, c *Client, name string, req any) (*response[T], error) {
+// call 实现 [api.Caller]。
+func (c *Client) call(ctx context.Context, name string, req, out any, status *api.Status) error {
 	resp, err := c.post(ctx, name, req)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	defer resp.Body.Close()
-	var r response[T]
-	if err := json.UnmarshalRead(resp.Body, &r, decodeOptions); err != nil {
-		return nil, fmt.Errorf("lixinger: 解析 %s 响应: %w", name, err)
+	if err := json.UnmarshalRead(resp.Body, out, decodeOptions); err != nil {
+		return fmt.Errorf("lixinger: 解析 %s 响应: %w", name, err)
 	}
-	if r.Code != codeSuccess {
-		return nil, r.apiError(resp.StatusCode)
+	if status.Code != codeSuccess {
+		return newAPIError(resp.StatusCode, status)
 	}
-	return &r, nil
-}
-
-func list[T any](ctx context.Context, c *Client, name string, req any) ([]T, error) {
-	r, err := call[T](ctx, c, name, req)
-	if err != nil {
-		return nil, err
-	}
-	return r.Data, nil
+	return nil
 }
 
 // post 只在 HTTP 状态码为 200 时返回响应，调用方负责关闭响应体。
@@ -180,9 +160,9 @@ func (c *Client) post(ctx context.Context, name string, req any) (*http.Response
 		return nil, fmt.Errorf("lixinger: 读取 %s 的 HTTP %d 响应: %w", name, resp.StatusCode, err)
 	}
 	e := &APIError{StatusCode: resp.StatusCode}
-	var s status
+	var s api.Status
 	if json.Unmarshal(text, &s, decodeOptions) == nil {
-		e = s.apiError(resp.StatusCode)
+		e = newAPIError(resp.StatusCode, &s)
 	}
 	if e.Message == "" { // 不是约定的错误格式，保留原文
 		e.Message = strings.TrimSpace(string(text))
